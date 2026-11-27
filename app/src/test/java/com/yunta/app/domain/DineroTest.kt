@@ -41,9 +41,9 @@ class DineroTest {
 
     @Test
     fun aSoles_formateaConMilesYDosDecimales() {
-        assertEquals("S/ 0.00", 0L.aSoles())
-        assertEquals("S/ 30.00", 3000L.aSoles())
-        assertEquals("S/ 1,234.50", 123450L.aSoles())
-        assertEquals("-S/ 12.05", (-1205L).aSoles())
+        assertEquals("S/\u00A00.00", 0L.aSoles())
+        assertEquals("S/\u00A030.00", 3000L.aSoles())
+        assertEquals("S/\u00A01,234.50", 123450L.aSoles())
+        assertEquals("-S/\u00A012.05", (-1205L).aSoles())
     }
 }

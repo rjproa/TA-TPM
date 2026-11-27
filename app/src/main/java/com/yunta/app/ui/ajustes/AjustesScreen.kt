@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.Category
+import androidx.compose.material.icons.filled.Savings
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.ListItem
@@ -23,11 +24,19 @@ import com.yunta.app.ui.components.PantallaEnConstruccion
 import com.yunta.app.ui.navigation.DestinoPrincipal
 
 @Composable
-fun AjustesScreen(onCategorias: () -> Unit, modifier: Modifier = Modifier) {
+fun AjustesScreen(onPresupuesto: () -> Unit, onCategorias: () -> Unit, modifier: Modifier = Modifier) {
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
         modifier = modifier.fillMaxSize(),
     ) {
+        ListItem(
+            headlineContent = { Text(stringResource(R.string.ajustes_presupuesto)) },
+            supportingContent = { Text(stringResource(R.string.ajustes_presupuesto_detalle)) },
+            leadingContent = { Icon(Icons.Filled.Savings, contentDescription = null) },
+            trailingContent = { Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null) },
+            modifier = Modifier.clickable(onClick = onPresupuesto),
+        )
+        HorizontalDivider()
         ListItem(
             headlineContent = { Text(stringResource(R.string.ajustes_categorias)) },
             supportingContent = { Text(stringResource(R.string.ajustes_categorias_detalle)) },

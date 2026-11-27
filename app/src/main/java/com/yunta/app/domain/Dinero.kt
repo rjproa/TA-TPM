@@ -5,11 +5,11 @@ import kotlin.math.abs
 
 private val FORMATO_MONTO = Regex("""\d{1,7}([.,]\d{1,2})?""")
 
-/** Convierte céntimos a texto en soles: 123450 -> "S/ 1,234.50". */
+/** Convierte céntimos a texto en soles: 123450 -> "S/ 1,234.50" (con espacio no separable, para que no se parta entre líneas). */
 fun Long.aSoles(): String {
     val signo = if (this < 0) "-" else ""
     val absoluto = abs(this)
-    return String.format(Locale.US, "%sS/ %,d.%02d", signo, absoluto / 100, absoluto % 100)
+    return String.format(Locale.US, "%sS/\u00A0%,d.%02d", signo, absoluto / 100, absoluto % 100)
 }
 
 /** Texto para volver a editar un monto: 3050 -> "30.50", 3000 -> "30". */

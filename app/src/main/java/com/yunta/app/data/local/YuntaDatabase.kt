@@ -1,19 +1,23 @@
 package com.yunta.app.data.local
 
 import android.content.Context
+import androidx.room.AutoMigration
 import androidx.room.Database
 import androidx.room.Room
 import androidx.room.RoomDatabase
 import androidx.room.TypeConverters
 import androidx.sqlite.db.SupportSQLiteDatabase
+import com.yunta.app.data.local.dao.AjustesDao
 import com.yunta.app.data.local.dao.CategoriaDao
 import com.yunta.app.data.local.dao.MovimientoDao
+import com.yunta.app.data.local.entity.AjustesEntity
 import com.yunta.app.data.local.entity.CategoriaEntity
 import com.yunta.app.data.local.entity.MovimientoEntity
 
 @Database(
-    entities = [CategoriaEntity::class, MovimientoEntity::class],
-    version = 1,
+    entities = [CategoriaEntity::class, MovimientoEntity::class, AjustesEntity::class],
+    version = 2,
+    autoMigrations = [AutoMigration(from = 1, to = 2)],
     exportSchema = true,
 )
 @TypeConverters(Convertidores::class)
@@ -21,6 +25,7 @@ abstract class YuntaDatabase : RoomDatabase() {
 
     abstract fun categoriaDao(): CategoriaDao
     abstract fun movimientoDao(): MovimientoDao
+    abstract fun ajustesDao(): AjustesDao
 
     companion object {
         fun crear(context: Context): YuntaDatabase =

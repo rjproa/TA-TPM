@@ -57,6 +57,7 @@ fun YuntaApp() {
                                 destinoPrincipal != null -> destinoPrincipal.titulo
                                 rutaActual == Rutas.EDITAR_MOVIMIENTO -> R.string.formulario_titulo_editar
                                 rutaActual == Rutas.CATEGORIAS -> R.string.categorias_titulo
+                                rutaActual == Rutas.PRESUPUESTO -> R.string.presupuesto_titulo
                                 else -> R.string.formulario_titulo
                             }
                         )

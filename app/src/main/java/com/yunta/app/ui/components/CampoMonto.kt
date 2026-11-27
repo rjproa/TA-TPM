@@ -17,12 +17,13 @@ fun CampoMonto(
     valor: String,
     onValorCambiado: (String) -> Unit,
     modifier: Modifier = Modifier,
+    etiqueta: String = stringResource(R.string.formulario_monto),
     error: String? = null,
 ) {
     OutlinedTextField(
         value = valor,
         onValueChange = onValorCambiado,
-        label = { Text(stringResource(R.string.formulario_monto)) },
+        label = { Text(etiqueta) },
         prefix = { Text("S/ ") },
         textStyle = MaterialTheme.typography.headlineSmall,
         singleLine = true,

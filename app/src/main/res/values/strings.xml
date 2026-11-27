@@ -8,12 +8,9 @@
     <string name="nav_ajustes">Ajustes</string>
     <string name="accion_atras">Atrás</string>
 
-    <string name="inicio_saludo">Hola, este es tu mes</string>
-    <string name="inicio_disponible">Disponible</string>
-    <string name="inicio_ingresos">Ingresos</string>
-    <string name="inicio_gastos">Gastos</string>
+    <string name="inicio_saludo">Hola, así va tu periodo</string>
     <string name="inicio_ultimos_movimientos">Últimos movimientos</string>
-    <string name="inicio_sin_movimientos">Aún no registras movimientos este mes.</string>
+    <string name="inicio_sin_movimientos">Aún no registras movimientos en este periodo.</string>
     <string name="inicio_registrar">Registrar</string>
 
     <string name="formulario_titulo">Nuevo movimiento</string>
@@ -100,5 +97,47 @@
     <string name="asesor_descripcion">Aquí podrás conversar con Yunta y preguntarle antes de comprar.</string>
     <string name="ajustes_version">Versión %1$s (%2$d)</string>
     <string name="ajustes_compilacion">Compilación: %1$s · %2$s</string>
-    <string name="ajustes_descripcion">Aquí configurarás tu presupuesto y tus recordatorios.</string>
+    <string name="ajustes_descripcion">Aquí configurarás tus recordatorios.</string>
+    <string name="ajustes_presupuesto">Presupuesto</string>
+    <string name="ajustes_presupuesto_detalle">Ingreso, día de cobro y porcentajes</string>
+
+    <string name="presupuesto_titulo">Presupuesto</string>
+    <string name="presupuesto_ingreso">Ingreso mensual</string>
+    <string name="presupuesto_dia_cobro">Día de cobro</string>
+    <string name="presupuesto_dia_cobro_ayuda">Tu mes empieza el día que cobras</string>
+    <string name="presupuesto_necesidades">Necesidades</string>
+    <string name="presupuesto_gustos">Gustos</string>
+    <string name="presupuesto_porcentajes">Cómo repartir tu ingreso</string>
+    <string name="presupuesto_suma">Suma: %1$d %%</string>
+    <string name="presupuesto_usar_defecto">Usar 50/30/20</string>
+    <string name="presupuesto_vista_previa">Así se repartirá cada periodo</string>
+    <string name="presupuesto_guardado">Presupuesto guardado</string>
+    <string name="error_ingreso_vacio">Ingresa tu ingreso mensual</string>
+    <string name="error_dia_cobro">Escribe un día entre 1 y 31</string>
+    <string name="error_porcentaje_rango">Cada porcentaje debe estar entre 0 y 100</string>
+    <string name="error_porcentaje_suma">Los porcentajes deben sumar 100</string>
+
+    <string name="bienvenida_titulo">¡Hola! Soy Yunta</string>
+    <string name="bienvenida_descripcion" formatted="false">Te ayudo a saber cuánto puedes gastar. Por defecto uso la regla 50/30/20: la mitad de tu ingreso va a necesidades, 30 % a gustos y 20 % a ahorro. Puedes cambiar los porcentajes cuando quieras.</string>
+    <string name="bienvenida_empezar">Empezar</string>
+
+    <string name="inicio_disponible_periodo">Disponible del periodo</string>
+    <string name="inicio_presupuesto">Presupuesto %1$s</string>
+    <string name="inicio_gastado">Gastado %1$s</string>
+    <string name="inicio_periodo">%1$s – %2$s</string>
+    <plurals name="inicio_quedan_dias">
+        <item quantity="one">quedan %1$d día</item>
+        <item quantity="many">quedan %1$d días</item>
+        <item quantity="other">quedan %1$d días</item>
+    </plurals>
+    <string name="inicio_tu_presupuesto">Tu presupuesto</string>
+
+    <string name="barra_de">%1$s de %2$s</string>
+    <string name="barra_quedan">Te quedan %1$s</string>
+    <string name="barra_pasaste">Te pasaste por %1$s</string>
+    <string name="barra_ahorrado">Ahorrado %1$s de %2$s</string>
+    <string name="barra_meta_cumplida">¡Meta cumplida!</string>
+
+    <string name="aviso_cerca">Ya usaste el %1$d %% de %2$s. Te quedan %3$s.</string>
+    <string name="aviso_agotado">Llegaste al límite de %1$s</string>
 </resources>

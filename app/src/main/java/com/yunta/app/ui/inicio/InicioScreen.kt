@@ -16,6 +16,8 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.yunta.app.R
+import com.yunta.app.ui.components.AvisoLimite
+import com.yunta.app.ui.components.BarraGrupo
 import com.yunta.app.ui.components.ItemMovimiento
 import com.yunta.app.ui.components.TarjetaResumen
 
@@ -39,12 +41,27 @@ fun InicioScreen(
                 modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
             )
         }
-        item {
-            TarjetaResumen(
-                ingresosCentimos = uiState.ingresosCentimos,
-                gastosCentimos = uiState.gastosCentimos,
-                modifier = Modifier.padding(horizontal = 16.dp),
-            )
+        items(uiState.gruposConAlerta, key = { it.grupo }) { grupo ->
+            AvisoLimite(grupo, Modifier.padding(horizontal = 16.dp, vertical = 4.dp))
+        }
+        uiState.presupuesto?.let { presupuesto ->
+            item {
+                TarjetaResumen(
+                    estado = presupuesto,
+                    diasRestantes = uiState.diasRestantes,
+                    modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 8.dp),
+                )
+            }
+            item {
+                Text(
+                    stringResource(R.string.inicio_tu_presupuesto),
+                    style = MaterialTheme.typography.titleMedium,
+                    modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 24.dp, bottom = 8.dp),
+                )
+            }
+            items(presupuesto.grupos, key = { "barra-" + it.grupo }) { grupo ->
+                BarraGrupo(grupo, Modifier.padding(horizontal = 16.dp, vertical = 8.dp))
+            }
         }
         item {
             Text(

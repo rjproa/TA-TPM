@@ -2,6 +2,8 @@ package com.yunta.app.di
 
 import android.content.Context
 import com.yunta.app.data.local.YuntaDatabase
+import com.yunta.app.data.repository.AjustesRepository
+import com.yunta.app.data.repository.AjustesRepositoryRoom
 import com.yunta.app.data.repository.CategoriaRepository
 import com.yunta.app.data.repository.CategoriaRepositoryRoom
 import com.yunta.app.data.repository.MovimientoRepository
@@ -13,4 +15,5 @@ class AppContainer(context: Context) {
 
     val movimientoRepository: MovimientoRepository = MovimientoRepositoryRoom(database.movimientoDao())
     val categoriaRepository: CategoriaRepository = CategoriaRepositoryRoom(database.categoriaDao())
+    val ajustesRepository: AjustesRepository = AjustesRepositoryRoom(database.ajustesDao())
 }

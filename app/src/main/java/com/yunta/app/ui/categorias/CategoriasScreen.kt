@@ -28,6 +28,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.yunta.app.R
 import com.yunta.app.domain.model.Categoria
+import com.yunta.app.ui.components.etiqueta
 
 @Composable
 fun CategoriasScreen(

@@ -1,0 +1,17 @@
+package com.yunta.app.data.local.dao
+
+import androidx.room.Dao
+import androidx.room.Query
+import androidx.room.Upsert
+import com.yunta.app.data.local.entity.AjustesEntity
+import kotlinx.coroutines.flow.Flow
+
+@Dao
+interface AjustesDao {
+
+    @Query("SELECT * FROM ajustes WHERE id = 1")
+    fun observar(): Flow<AjustesEntity?>
+
+    @Upsert
+    suspend fun guardar(ajustes: AjustesEntity)
+}

@@ -30,6 +30,7 @@ import com.yunta.app.domain.ErrorNombreCategoria
 import com.yunta.app.domain.LARGO_MAXIMO_NOMBRE_CATEGORIA
 import com.yunta.app.domain.model.GrupoPresupuesto
 import com.yunta.app.domain.model.TipoMovimiento
+import com.yunta.app.ui.components.etiqueta
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
@@ -116,10 +117,4 @@ private fun textoError(error: ErrorNombreCategoria): String = when (error) {
         LARGO_MAXIMO_NOMBRE_CATEGORIA,
     )
     ErrorNombreCategoria.REPETIDO -> stringResource(R.string.error_nombre_repetido)
-}
-
-fun GrupoPresupuesto.etiqueta(): Int = when (this) {
-    GrupoPresupuesto.NECESIDAD -> R.string.grupo_necesidad
-    GrupoPresupuesto.GUSTO -> R.string.grupo_gusto
-    GrupoPresupuesto.AHORRO -> R.string.grupo_ahorro
 }

@@ -178,9 +178,9 @@ En Firestore (fase 7) cada usuario tiene sus datos bajo `usuarios/{uid}/...` con
 
 **Archivos que se crean**
 - `data/local/entity/AjustesEntity.kt`, `data/local/dao/AjustesDao.kt`, `data/repository/AjustesRepository.kt`.
-- `domain/Periodo.kt`, `domain/CalculadoraPeriodo.kt`, `domain/CalculadoraPresupuesto.kt`, `domain/model/EstadoPresupuesto.kt`.
-- `ui/bienvenida/BienvenidaScreen.kt`, `ui/bienvenida/BienvenidaViewModel.kt`.
-- `ui/presupuesto/PresupuestoScreen.kt`, `ui/presupuesto/PresupuestoViewModel.kt`.
+- `domain/Periodo.kt`, `domain/CalculadoraPeriodo.kt`, `domain/CalculadoraPresupuesto.kt` (incluye `EstadoPresupuesto`), `domain/model/Ajustes.kt`.
+- `ui/bienvenida/BienvenidaScreen.kt`, `ui/ArranqueViewModel.kt`, `ui/YuntaRaiz.kt`.
+- `ui/presupuesto/PresupuestoScreen.kt`, `ui/presupuesto/FormularioPresupuesto.kt`, `ui/presupuesto/PresupuestoViewModel.kt` (compartido con la bienvenida).
 - `ui/components/BarraGrupo.kt`, `ui/components/AvisoLimite.kt`.
 - `app/src/test/java/com/yunta/app/domain/CalculadoraPresupuestoTest.kt`, `CalculadoraPeriodoTest.kt`.
 

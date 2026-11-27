@@ -13,16 +13,18 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.yunta.app.R
+import com.yunta.app.domain.EstadoPresupuesto
 import com.yunta.app.domain.aSoles
 import com.yunta.app.ui.theme.YuntaTheme
 
 @Composable
 fun TarjetaResumen(
-    ingresosCentimos: Long,
-    gastosCentimos: Long,
+    estado: EstadoPresupuesto,
+    diasRestantes: Int,
     modifier: Modifier = Modifier,
 ) {
     Card(
@@ -34,36 +36,36 @@ fun TarjetaResumen(
     ) {
         Column(Modifier.padding(20.dp)) {
             Text(
-                stringResource(R.string.inicio_disponible),
+                stringResource(R.string.inicio_disponible_periodo),
                 style = MaterialTheme.typography.labelLarge,
             )
             Text(
-                (ingresosCentimos - gastosCentimos).aSoles(),
+                estado.disponibleCentimos.aSoles(),
                 style = MaterialTheme.typography.displaySmall,
+                color = if (estado.disponibleCentimos < 0) YuntaTheme.colores.gasto else Color.Unspecified,
             )
             Spacer(Modifier.height(16.dp))
             Row(Modifier.fillMaxWidth()) {
-                Total(
-                    etiqueta = stringResource(R.string.inicio_ingresos),
-                    monto = ingresosCentimos.aSoles(),
-                    color = YuntaTheme.colores.ingreso,
+                Text(
+                    stringResource(R.string.inicio_presupuesto, estado.ingresoMensualCentimos.aSoles()),
+                    style = MaterialTheme.typography.titleSmall,
                     modifier = Modifier.weight(1f),
                 )
-                Total(
-                    etiqueta = stringResource(R.string.inicio_gastos),
-                    monto = gastosCentimos.aSoles(),
-                    color = YuntaTheme.colores.gasto,
+                Text(
+                    stringResource(R.string.inicio_gastado, estado.gastadoTotalCentimos.aSoles()),
+                    style = MaterialTheme.typography.titleSmall,
                     modifier = Modifier.weight(1f),
                 )
             }
+            Spacer(Modifier.height(8.dp))
+            Text(
+                stringResource(
+                    R.string.inicio_periodo,
+                    estado.periodo.desde.textoCorto(),
+                    estado.periodo.hasta.textoCorto(),
+                ) + " · " + pluralStringResource(R.plurals.inicio_quedan_dias, diasRestantes, diasRestantes),
+                style = MaterialTheme.typography.bodySmall,
+            )
         }
-    }
-}
-
-@Composable
-private fun Total(etiqueta: String, monto: String, color: Color, modifier: Modifier = Modifier) {
-    Column(modifier) {
-        Text(etiqueta, style = MaterialTheme.typography.labelMedium)
-        Text(monto, style = MaterialTheme.typography.titleMedium, color = color)
     }
 }

@@ -38,12 +38,12 @@ private val EsquemaOscuro = darkColorScheme(
     surfaceContainer = Superficie12,
 )
 
-/** Colores que Material no trae: ingreso y gasto. Se leen con YuntaTheme.colores. */
+/** Colores que Material no trae: ingreso, gasto y advertencia. Se leen con YuntaTheme.colores. */
 @Immutable
-data class ColoresYunta(val ingreso: Color, val gasto: Color)
+data class ColoresYunta(val ingreso: Color, val gasto: Color, val advertencia: Color)
 
 private val LocalColoresYunta = staticCompositionLocalOf {
-    ColoresYunta(ingreso = VerdeIngreso, gasto = RojoGasto)
+    ColoresYunta(ingreso = VerdeIngreso, gasto = RojoGasto, advertencia = AmbarAdvertencia)
 }
 
 object YuntaTheme {
@@ -57,9 +57,9 @@ fun YuntaTheme(
     content: @Composable () -> Unit,
 ) {
     val coloresYunta = if (temaOscuro) {
-        ColoresYunta(ingreso = VerdeIngresoOscuro, gasto = RojoGastoOscuro)
+        ColoresYunta(ingreso = VerdeIngresoOscuro, gasto = RojoGastoOscuro, advertencia = AmbarAdvertenciaOscuro)
     } else {
-        ColoresYunta(ingreso = VerdeIngreso, gasto = RojoGasto)
+        ColoresYunta(ingreso = VerdeIngreso, gasto = RojoGasto, advertencia = AmbarAdvertencia)
     }
     CompositionLocalProvider(LocalColoresYunta provides coloresYunta) {
         MaterialTheme(
