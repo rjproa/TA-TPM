@@ -14,12 +14,15 @@ import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
@@ -28,6 +31,7 @@ import com.yunta.app.ui.navigation.BarraInferior
 import com.yunta.app.ui.navigation.DestinoPrincipal
 import com.yunta.app.ui.navigation.Rutas
 import com.yunta.app.ui.navigation.YuntaNavHost
+import com.yunta.app.trabajo.textoGastosAplicados
 import kotlinx.coroutines.launch
 
 /** Estructura común a toda la app: barra superior, contenido y barra inferior. */
@@ -46,6 +50,15 @@ fun YuntaApp() {
         scope.launch { snackbarHostState.showSnackbar(recursos.getString(mensaje)) }
     }
 
+    val arranque: ArranqueViewModel = viewModel(factory = ArranqueViewModel.Factory)
+    val aplicados by arranque.aplicados.collectAsStateWithLifecycle()
+    LaunchedEffect(aplicados) {
+        if (aplicados.isNotEmpty()) {
+            snackbarHostState.showSnackbar(textoGastosAplicados(recursos, aplicados))
+            arranque.avisoMostrado()
+        }
+    }
+
     Scaffold(
         topBar = {
             CenterAlignedTopAppBar(
@@ -58,6 +71,7 @@ fun YuntaApp() {
                                 rutaActual == Rutas.EDITAR_MOVIMIENTO -> R.string.formulario_titulo_editar
                                 rutaActual == Rutas.CATEGORIAS -> R.string.categorias_titulo
                                 rutaActual == Rutas.PRESUPUESTO -> R.string.presupuesto_titulo
+                                rutaActual == Rutas.RECURRENTES -> R.string.recurrentes_titulo
                                 else -> R.string.formulario_titulo
                             }
                         )

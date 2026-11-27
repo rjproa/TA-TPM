@@ -12,6 +12,9 @@ interface AjustesDao {
     @Query("SELECT * FROM ajustes WHERE id = 1")
     fun observar(): Flow<AjustesEntity?>
 
+    @Query("UPDATE ajustes SET hora_recordatorio = :minutosDelDia, recordatorio_activo = :activo WHERE id = 1")
+    suspend fun actualizarRecordatorio(activo: Boolean, minutosDelDia: Int)
+
     @Upsert
     suspend fun guardar(ajustes: AjustesEntity)
 }

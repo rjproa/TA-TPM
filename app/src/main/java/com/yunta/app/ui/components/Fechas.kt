@@ -22,6 +22,9 @@ fun textoDia(fecha: LocalDate, hoy: LocalDate = LocalDate.now()): String = when 
         .replaceFirstChar { it.titlecase(LOCALE_PE) }
 }
 
+/** Minutos desde la medianoche a formato de 24 horas: 1260 -> "21:00". */
+fun Int.aHoraTexto(): String = String.format(Locale.US, "%02d:%02d", this / 60, this % 60)
+
 fun LocalDate.textoCorto(): String = format(FORMATO_CORTO)
 
 /** Los selectores de fecha de Material trabajan con milisegundos en UTC. */

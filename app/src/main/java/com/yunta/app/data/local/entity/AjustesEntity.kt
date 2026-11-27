@@ -3,6 +3,7 @@ package com.yunta.app.data.local.entity
 import androidx.room.ColumnInfo
 import androidx.room.Entity
 import androidx.room.PrimaryKey
+import com.yunta.app.domain.HORA_RECORDATORIO_DEFECTO
 import com.yunta.app.domain.model.Ajustes
 import com.yunta.app.domain.model.Porcentajes
 
@@ -17,12 +18,16 @@ data class AjustesEntity(
     @ColumnInfo(name = "pct_necesidades") val pctNecesidades: Int,
     @ColumnInfo(name = "pct_gustos") val pctGustos: Int,
     @ColumnInfo(name = "pct_ahorro") val pctAhorro: Int,
+    @ColumnInfo(name = "hora_recordatorio", defaultValue = "1260") val horaRecordatorio: Int = HORA_RECORDATORIO_DEFECTO,
+    @ColumnInfo(name = "recordatorio_activo", defaultValue = "1") val recordatorioActivo: Boolean = true,
 )
 
 fun AjustesEntity.aDominio() = Ajustes(
     ingresoMensualCentimos = ingresoMensualCentimos,
     diaInicioPeriodo = diaInicioPeriodo,
     porcentajes = Porcentajes(pctNecesidades, pctGustos, pctAhorro),
+    horaRecordatorio = horaRecordatorio,
+    recordatorioActivo = recordatorioActivo,
 )
 
 fun Ajustes.aEntidad() = AjustesEntity(
@@ -31,4 +36,6 @@ fun Ajustes.aEntidad() = AjustesEntity(
     pctNecesidades = porcentajes.necesidades,
     pctGustos = porcentajes.gustos,
     pctAhorro = porcentajes.ahorro,
+    horaRecordatorio = horaRecordatorio,
+    recordatorioActivo = recordatorioActivo,
 )

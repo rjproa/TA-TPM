@@ -40,7 +40,7 @@ Para la entrega del 15 de octubre, el avance de la app es la fase 0.
 | Entorno | Android Studio 2026.1.4, JDK 21 |
 | Costo | Cero. Ningún servicio requiere tarjeta |
 
-Versiones en uso desde la fase 0: plugin de Gradle 9.4.0, Gradle 9.6.0, Kotlin 2.2.10, Compose BOM 2026.09.00, Navigation 2.10.2 y Lifecycle 2.11.0. Desde la fase 1: Room 2.8.5 y KSP 2.3.14. Las de Retrofit, Vico, WorkManager y osmdroid se fijan en la fase que las incorpora. Todas quedan anotadas en `gradle/libs.versions.toml`.
+Versiones en uso desde la fase 0: plugin de Gradle 9.4.0, Gradle 9.6.0, Kotlin 2.2.10, Compose BOM 2026.09.00, Navigation 2.10.2 y Lifecycle 2.11.0. Desde la fase 1: Room 2.8.5 y KSP 2.3.14. Desde la fase 3: WorkManager 2.12.0. Las de Retrofit, Vico y osmdroid se fijan en la fase que las incorpora. Todas quedan anotadas en `gradle/libs.versions.toml`.
 
 ## Convenciones
 
@@ -212,13 +212,13 @@ En Firestore (fase 7) cada usuario tiene sus datos bajo `usuarios/{uid}/...` con
 **Archivos que se crean**
 - `data/local/entity/DiaSinGastoEntity.kt`, `data/local/dao/DiaSinGastoDao.kt`.
 - `data/local/entity/GastoRecurrenteEntity.kt`, `data/local/dao/GastoRecurrenteDao.kt`.
-- `data/repository/RachaRepository.kt`, `data/repository/GastoRecurrenteRepository.kt`.
-- `domain/CalculadoraRacha.kt`, `domain/model/Racha.kt`.
+- `data/repository/RachaRepository.kt`, `data/repository/GastoRecurrenteRepository.kt` (incluye la aplicación de los gastos pendientes).
+- `domain/CalculadoraRacha.kt`, `domain/CalculadoraRecurrentes.kt`, `domain/CalculadoraRecordatorio.kt`, `domain/model/Racha.kt`, `domain/model/GastoRecurrente.kt`.
 - `trabajo/RecordatorioWorker.kt`, `trabajo/RecurrentesWorker.kt`, `trabajo/Notificaciones.kt`, `trabajo/ProgramadorTareas.kt`.
 - `ui/components/TarjetaRacha.kt`.
 - `ui/recurrentes/RecurrentesScreen.kt`, `ui/recurrentes/RecurrentesViewModel.kt`.
 - `ui/ajustes/AjustesViewModel.kt` (hora del recordatorio).
-- `app/src/test/java/com/yunta/app/domain/CalculadoraRachaTest.kt`.
+- `app/src/test/java/com/yunta/app/domain/CalculadoraRachaTest.kt`, `CalculadoraRecurrentesTest.kt`, `CalculadoraRecordatorioTest.kt`.
 
 **Qué necesitas tener**
 - Un teléfono físico para probar notificaciones; en Android 13 o superior la app pedirá permiso para mostrarlas.

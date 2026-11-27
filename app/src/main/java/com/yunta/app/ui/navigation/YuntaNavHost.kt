@@ -15,6 +15,7 @@ import com.yunta.app.ui.historial.HistorialScreen
 import com.yunta.app.ui.inicio.InicioScreen
 import com.yunta.app.ui.movimientos.FormularioMovimientoScreen
 import com.yunta.app.ui.presupuesto.PresupuestoScreen
+import com.yunta.app.ui.recurrentes.RecurrentesScreen
 
 @Composable
 fun YuntaNavHost(
@@ -39,6 +40,7 @@ fun YuntaNavHost(
             AjustesScreen(
                 onPresupuesto = { navController.navigate(Rutas.PRESUPUESTO) },
                 onCategorias = { navController.navigate(Rutas.CATEGORIAS) },
+                onRecurrentes = { navController.navigate(Rutas.RECURRENTES) },
             )
         }
         composable(Rutas.NUEVO_MOVIMIENTO) {
@@ -51,6 +53,7 @@ fun YuntaNavHost(
             FormularioMovimientoScreen(onTerminado = onTerminado)
         }
         composable(Rutas.CATEGORIAS) { CategoriasScreen(onMensaje = onMensaje) }
+        composable(Rutas.RECURRENTES) { RecurrentesScreen(onMensaje = onMensaje) }
         composable(Rutas.PRESUPUESTO) { PresupuestoScreen(onTerminado = onTerminado) }
     }
 }

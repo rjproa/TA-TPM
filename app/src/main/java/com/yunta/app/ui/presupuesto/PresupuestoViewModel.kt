@@ -117,7 +117,13 @@ class PresupuestoViewModel(private val repositorio: AjustesRepository) : ViewMod
 
         val ajustes = estado.aAjustes() ?: return
         viewModelScope.launch {
-            repositorio.guardar(ajustes)
+            // El recordatorio se configura en Ajustes: al guardar el presupuesto se conserva.
+            val actuales = repositorio.ajustes.first()
+            repositorio.guardar(
+                actuales?.let {
+                    ajustes.copy(horaRecordatorio = it.horaRecordatorio, recordatorioActivo = it.recordatorioActivo)
+                } ?: ajustes,
+            )
             _uiState.update { it.copy(resultado = R.string.presupuesto_guardado) }
         }
     }

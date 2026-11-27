@@ -9,15 +9,25 @@ import androidx.room.TypeConverters
 import androidx.sqlite.db.SupportSQLiteDatabase
 import com.yunta.app.data.local.dao.AjustesDao
 import com.yunta.app.data.local.dao.CategoriaDao
+import com.yunta.app.data.local.dao.DiaSinGastoDao
+import com.yunta.app.data.local.dao.GastoRecurrenteDao
 import com.yunta.app.data.local.dao.MovimientoDao
 import com.yunta.app.data.local.entity.AjustesEntity
 import com.yunta.app.data.local.entity.CategoriaEntity
+import com.yunta.app.data.local.entity.DiaSinGastoEntity
+import com.yunta.app.data.local.entity.GastoRecurrenteEntity
 import com.yunta.app.data.local.entity.MovimientoEntity
 
 @Database(
-    entities = [CategoriaEntity::class, MovimientoEntity::class, AjustesEntity::class],
-    version = 2,
-    autoMigrations = [AutoMigration(from = 1, to = 2)],
+    entities = [
+        CategoriaEntity::class,
+        MovimientoEntity::class,
+        AjustesEntity::class,
+        DiaSinGastoEntity::class,
+        GastoRecurrenteEntity::class,
+    ],
+    version = 3,
+    autoMigrations = [AutoMigration(from = 1, to = 2), AutoMigration(from = 2, to = 3)],
     exportSchema = true,
 )
 @TypeConverters(Convertidores::class)
@@ -26,6 +36,8 @@ abstract class YuntaDatabase : RoomDatabase() {
     abstract fun categoriaDao(): CategoriaDao
     abstract fun movimientoDao(): MovimientoDao
     abstract fun ajustesDao(): AjustesDao
+    abstract fun diaSinGastoDao(): DiaSinGastoDao
+    abstract fun gastoRecurrenteDao(): GastoRecurrenteDao
 
     companion object {
         fun crear(context: Context): YuntaDatabase =

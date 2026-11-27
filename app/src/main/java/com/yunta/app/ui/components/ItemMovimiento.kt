@@ -11,6 +11,7 @@ import com.yunta.app.R
 import com.yunta.app.domain.aSoles
 import com.yunta.app.domain.model.MedioPago
 import com.yunta.app.domain.model.Movimiento
+import com.yunta.app.domain.model.OrigenMovimiento
 import com.yunta.app.domain.model.TipoMovimiento
 import com.yunta.app.ui.theme.YuntaTheme
 
@@ -25,6 +26,7 @@ fun ItemMovimiento(
     val detalle = listOf(
         if (mostrarFecha) movimiento.fecha.textoCorto() else "",
         stringResource(movimiento.medioPago.etiqueta()),
+        if (movimiento.origen == OrigenMovimiento.RECURRENTE) stringResource(R.string.movimiento_gasto_fijo) else "",
         movimiento.nota,
     ).filter { it.isNotBlank() }.joinToString(" · ")
 

@@ -97,7 +97,7 @@
     <string name="asesor_descripcion">Aquí podrás conversar con Yunta y preguntarle antes de comprar.</string>
     <string name="ajustes_version">Versión %1$s (%2$d)</string>
     <string name="ajustes_compilacion">Compilación: %1$s · %2$s</string>
-    <string name="ajustes_descripcion">Aquí configurarás tus recordatorios.</string>
+    <string name="ajustes_descripcion">Aquí configurarás la voz y tu cuenta.</string>
     <string name="ajustes_presupuesto">Presupuesto</string>
     <string name="ajustes_presupuesto_detalle">Ingreso, día de cobro y porcentajes</string>
 
@@ -140,4 +140,51 @@
 
     <string name="aviso_cerca">Ya usaste el %1$d %% de %2$s. Te quedan %3$s.</string>
     <string name="aviso_agotado">Llegaste al límite de %1$s</string>
+    <string name="ajustes_recurrentes">Gastos fijos</string>
+    <string name="ajustes_recurrentes_detalle">Alquiler, suscripciones y otros pagos de cada mes</string>
+    <string name="ajustes_recordatorio">Recordatorio diario</string>
+    <string name="ajustes_recordatorio_hora">Todos los días a las %1$s</string>
+    <string name="ajustes_recordatorio_hora_titulo">Hora del recordatorio</string>
+    <string name="ajustes_recordatorio_permiso">Activa las notificaciones de Yunta en los ajustes del teléfono</string>
+
+    <string name="canal_recordatorios">Recordatorios</string>
+    <plurals name="recordatorio_con_racha">
+        <item quantity="one">¿Ya anotaste tus gastos de hoy? No pierdas tu racha de %1$d día.</item>
+        <item quantity="many">¿Ya anotaste tus gastos de hoy? No pierdas tu racha de %1$d días.</item>
+        <item quantity="other">¿Ya anotaste tus gastos de hoy? No pierdas tu racha de %1$d días.</item>
+    </plurals>
+    <string name="recordatorio_sin_racha">¿Ya anotaste tus gastos de hoy? Empieza tu racha hoy.</string>
+
+    <plurals name="racha_actual">
+        <item quantity="one">Racha: %1$d día</item>
+        <item quantity="many">Racha: %1$d días</item>
+        <item quantity="other">Racha: %1$d días</item>
+    </plurals>
+    <plurals name="racha_mejor">
+        <item quantity="one">Mejor racha: %1$d día</item>
+        <item quantity="many">Mejor racha: %1$d días</item>
+        <item quantity="other">Mejor racha: %1$d días</item>
+    </plurals>
+    <string name="racha_hoy_no_gaste">Hoy no gasté</string>
+
+    <string name="recurrentes_titulo">Gastos fijos</string>
+    <string name="recurrentes_descripcion">Define un gasto una vez y Yunta lo registra solo cada mes.</string>
+    <string name="recurrentes_vacio">Aún no tienes gastos fijos.</string>
+    <string name="recurrentes_nuevo">Nuevo gasto fijo</string>
+    <string name="recurrentes_editar">Editar gasto fijo</string>
+    <string name="recurrentes_dia">Día del mes</string>
+    <string name="recurrentes_dia_ayuda">Si el día ya pasó este mes, se registrará desde el próximo</string>
+    <string name="recurrentes_cada_dia">Cada día %1$d</string>
+    <string name="recurrentes_eliminar">Eliminar gasto fijo</string>
+    <string name="recurrentes_eliminar_titulo">¿Eliminar este gasto fijo?</string>
+    <string name="recurrentes_eliminar_mensaje">Se dejará de registrar cada mes. Los movimientos que ya se registraron se conservan.</string>
+    <string name="recurrentes_guardado">Gasto fijo guardado</string>
+    <string name="recurrentes_eliminado">Gasto fijo eliminado</string>
+    <string name="recurrentes_registrado">Se registró %1$s: %2$s</string>
+    <plurals name="recurrentes_registrados">
+        <item quantity="one">Se registró %1$d gasto fijo</item>
+        <item quantity="many">Se registraron %1$d gastos fijos</item>
+        <item quantity="other">Se registraron %1$d gastos fijos</item>
+    </plurals>
+    <string name="movimiento_gasto_fijo">Gasto fijo</string>
 </resources>

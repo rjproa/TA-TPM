@@ -8,6 +8,7 @@ import androidx.room.Update
 import com.yunta.app.data.local.entity.MovimientoConCategoria
 import com.yunta.app.data.local.entity.MovimientoEntity
 import kotlinx.coroutines.flow.Flow
+import java.time.LocalDate
 
 @Dao
 interface MovimientoDao {
@@ -34,6 +35,12 @@ interface MovimientoDao {
     @Transaction
     @Query("SELECT * FROM movimientos WHERE id = :id")
     suspend fun obtener(id: Long): MovimientoConCategoria?
+
+    @Query("SELECT DISTINCT fecha FROM movimientos")
+    fun observarFechas(): Flow<List<LocalDate>>
+
+    @Query("SELECT COUNT(*) FROM movimientos WHERE fecha = :fecha")
+    suspend fun contarEnFecha(fecha: LocalDate): Int
 
     @Insert
     suspend fun insertar(movimiento: MovimientoEntity): Long

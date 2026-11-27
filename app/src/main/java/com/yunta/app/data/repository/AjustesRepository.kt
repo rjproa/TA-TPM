@@ -11,6 +11,7 @@ interface AjustesRepository {
     /** Nulo mientras el usuario no configura su presupuesto. */
     val ajustes: Flow<Ajustes?>
     suspend fun guardar(ajustes: Ajustes)
+    suspend fun guardarRecordatorio(activo: Boolean, minutosDelDia: Int)
 }
 
 class AjustesRepositoryRoom(private val dao: AjustesDao) : AjustesRepository {
@@ -18,4 +19,7 @@ class AjustesRepositoryRoom(private val dao: AjustesDao) : AjustesRepository {
     override val ajustes: Flow<Ajustes?> = dao.observar().map { it?.aDominio() }
 
     override suspend fun guardar(ajustes: Ajustes) = dao.guardar(ajustes.aEntidad())
+
+    override suspend fun guardarRecordatorio(activo: Boolean, minutosDelDia: Int) =
+        dao.actualizarRecordatorio(activo, minutosDelDia)
 }

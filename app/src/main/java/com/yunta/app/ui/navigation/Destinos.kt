@@ -30,6 +30,7 @@ object Rutas {
     const val EDITAR_MOVIMIENTO = "movimientos/editar/{$ARG_ID}"
     const val CATEGORIAS = "ajustes/categorias"
     const val PRESUPUESTO = "ajustes/presupuesto"
+    const val RECURRENTES = "ajustes/recurrentes"
 
     fun editarMovimiento(id: Long) = "movimientos/editar/$id"
 }
