@@ -6,6 +6,9 @@ enum class TipoMovimiento { INGRESO, GASTO }
 
 enum class MedioPago { EFECTIVO, YAPE_PLIN, TARJETA }
 
+/** Cómo se creó el movimiento. Las fases de voz, chat y recurrentes usan los demás valores. */
+enum class OrigenMovimiento { MANUAL, VOZ, CHAT, RECURRENTE }
+
 /** Los montos se guardan en céntimos para no perder precisión con decimales. */
 data class Movimiento(
     val id: Long = 0,
@@ -15,4 +18,5 @@ data class Movimiento(
     val fecha: LocalDate,
     val medioPago: MedioPago,
     val nota: String = "",
+    val origen: OrigenMovimiento = OrigenMovimiento.MANUAL,
 )

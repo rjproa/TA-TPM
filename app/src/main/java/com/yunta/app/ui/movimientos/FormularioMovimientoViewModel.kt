@@ -1,19 +1,25 @@
 package com.yunta.app.ui.movimientos
 
 import androidx.annotation.StringRes
+import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider.AndroidViewModelFactory.Companion.APPLICATION_KEY
+import androidx.lifecycle.createSavedStateHandle
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import com.yunta.app.R
 import com.yunta.app.YuntaApplication
+import com.yunta.app.data.repository.CategoriaRepository
 import com.yunta.app.data.repository.MovimientoRepository
+import com.yunta.app.domain.aTextoEditable
 import com.yunta.app.domain.model.Categoria
 import com.yunta.app.domain.model.MedioPago
 import com.yunta.app.domain.model.Movimiento
+import com.yunta.app.domain.model.OrigenMovimiento
 import com.yunta.app.domain.model.TipoMovimiento
 import com.yunta.app.domain.parsearMonto
+import com.yunta.app.ui.navigation.Rutas
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -22,41 +28,86 @@ import kotlinx.coroutines.launch
 import java.time.LocalDate
 
 data class FormularioUiState(
+    /** Nulo al registrar; el id del movimiento al editar. */
+    val idEditando: Long? = null,
+    val cargando: Boolean = false,
     val tipo: TipoMovimiento = TipoMovimiento.GASTO,
     val montoTexto: String = "",
-    val categorias: List<Categoria> = emptyList(),
+    val fecha: LocalDate = LocalDate.now(),
+    val todasLasCategorias: List<Categoria> = emptyList(),
     val categoriaSeleccionada: Categoria? = null,
     val medioPago: MedioPago = MedioPago.EFECTIVO,
     val nota: String = "",
+    val origen: OrigenMovimiento = OrigenMovimiento.MANUAL,
     @param:StringRes val errorMonto: Int? = null,
     @param:StringRes val errorCategoria: Int? = null,
-    val guardado: Boolean = false,
-)
+    val confirmandoEliminacion: Boolean = false,
+    /** Mensaje para mostrar al volver; cuando deja de ser nulo, la pantalla se cierra. */
+    @param:StringRes val resultado: Int? = null,
+) {
+    val editando: Boolean get() = idEditando != null
+
+    /** Las ocultas no se ofrecen, salvo la que ya tenía el movimiento que se edita. */
+    val categorias: List<Categoria>
+        get() = todasLasCategorias.filter {
+            it.tipo == tipo && (it.visible || it.id == categoriaSeleccionada?.id)
+        }
+}
 
 class FormularioMovimientoViewModel(
-    private val repository: MovimientoRepository,
+    private val movimientos: MovimientoRepository,
+    categorias: CategoriaRepository,
+    savedStateHandle: SavedStateHandle,
 ) : ViewModel() {
 
-    private val _uiState = MutableStateFlow(
-        FormularioUiState(categorias = repository.categorias(TipoMovimiento.GASTO))
-    )
+    private val idEditando: Long? = savedStateHandle.get<Long>(Rutas.ARG_ID)
+
+    private val _uiState = MutableStateFlow(FormularioUiState(idEditando = idEditando, cargando = idEditando != null))
     val uiState: StateFlow<FormularioUiState> = _uiState.asStateFlow()
+
+    init {
+        viewModelScope.launch {
+            categorias.categorias.collect { lista ->
+                _uiState.update { it.copy(todasLasCategorias = lista) }
+            }
+        }
+        if (idEditando != null) cargar(idEditando)
+    }
+
+    private fun cargar(id: Long) {
+        viewModelScope.launch {
+            val movimiento = movimientos.obtener(id)
+            if (movimiento == null) {
+                _uiState.update { it.copy(resultado = R.string.formulario_no_encontrado) }
+                return@launch
+            }
+            _uiState.update {
+                it.copy(
+                    cargando = false,
+                    tipo = movimiento.tipo,
+                    montoTexto = movimiento.montoCentimos.aTextoEditable(),
+                    fecha = movimiento.fecha,
+                    categoriaSeleccionada = movimiento.categoria,
+                    medioPago = movimiento.medioPago,
+                    nota = movimiento.nota,
+                    origen = movimiento.origen,
+                )
+            }
+        }
+    }
 
     fun onTipoCambiado(tipo: TipoMovimiento) {
         if (tipo == _uiState.value.tipo) return
         // Las categorías dependen del tipo, así que la elegida deja de ser válida.
-        _uiState.update {
-            it.copy(
-                tipo = tipo,
-                categorias = repository.categorias(tipo),
-                categoriaSeleccionada = null,
-                errorCategoria = null,
-            )
-        }
+        _uiState.update { it.copy(tipo = tipo, categoriaSeleccionada = null, errorCategoria = null) }
     }
 
     fun onMontoCambiado(texto: String) {
         _uiState.update { it.copy(montoTexto = texto, errorMonto = null) }
+    }
+
+    fun onFechaCambiada(fecha: LocalDate) {
+        _uiState.update { it.copy(fecha = fecha) }
     }
 
     fun onCategoriaSeleccionada(categoria: Categoria) {
@@ -88,18 +139,36 @@ class FormularioMovimientoViewModel(
             return
         }
 
+        val movimiento = Movimiento(
+            id = estado.idEditando ?: 0,
+            tipo = estado.tipo,
+            montoCentimos = monto,
+            categoria = estado.categoriaSeleccionada,
+            fecha = estado.fecha,
+            medioPago = estado.medioPago,
+            nota = estado.nota.trim(),
+            origen = estado.origen,
+        )
         viewModelScope.launch {
-            repository.agregar(
-                Movimiento(
-                    tipo = estado.tipo,
-                    montoCentimos = monto,
-                    categoria = estado.categoriaSeleccionada,
-                    fecha = LocalDate.now(),
-                    medioPago = estado.medioPago,
-                    nota = estado.nota.trim(),
-                )
-            )
-            _uiState.update { it.copy(guardado = true) }
+            if (estado.editando) {
+                movimientos.actualizar(movimiento)
+                _uiState.update { it.copy(resultado = R.string.formulario_actualizado) }
+            } else {
+                movimientos.agregar(movimiento)
+                _uiState.update { it.copy(resultado = R.string.formulario_guardado) }
+            }
+        }
+    }
+
+    fun pedirEliminacion() = _uiState.update { it.copy(confirmandoEliminacion = true) }
+
+    fun cancelarEliminacion() = _uiState.update { it.copy(confirmandoEliminacion = false) }
+
+    fun eliminar() {
+        val id = _uiState.value.idEditando ?: return
+        viewModelScope.launch {
+            movimientos.eliminar(id)
+            _uiState.update { it.copy(confirmandoEliminacion = false, resultado = R.string.formulario_eliminado) }
         }
     }
 
@@ -107,7 +176,11 @@ class FormularioMovimientoViewModel(
         val Factory = viewModelFactory {
             initializer {
                 val app = this[APPLICATION_KEY] as YuntaApplication
-                FormularioMovimientoViewModel(app.container.movimientoRepository)
+                FormularioMovimientoViewModel(
+                    app.container.movimientoRepository,
+                    app.container.categoriaRepository,
+                    createSavedStateHandle(),
+                )
             }
         }
     }

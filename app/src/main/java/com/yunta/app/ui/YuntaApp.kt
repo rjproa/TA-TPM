@@ -18,6 +18,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
 import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.compose.currentBackStackEntryAsState
@@ -40,18 +41,25 @@ fun YuntaApp() {
 
     val snackbarHostState = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
-    val mensajeGuardado = stringResource(R.string.formulario_guardado)
+    val recursos = LocalResources.current
+    val mostrarMensaje: (Int) -> Unit = { mensaje ->
+        scope.launch { snackbarHostState.showSnackbar(recursos.getString(mensaje)) }
+    }
 
     Scaffold(
         topBar = {
             CenterAlignedTopAppBar(
                 title = {
                     Text(
-                        when (destinoPrincipal) {
-                            null -> stringResource(R.string.formulario_titulo)
-                            DestinoPrincipal.INICIO -> stringResource(R.string.app_name)
-                            else -> stringResource(destinoPrincipal.titulo)
-                        }
+                        stringResource(
+                            when {
+                                destinoPrincipal == DestinoPrincipal.INICIO -> R.string.app_name
+                                destinoPrincipal != null -> destinoPrincipal.titulo
+                                rutaActual == Rutas.EDITAR_MOVIMIENTO -> R.string.formulario_titulo_editar
+                                rutaActual == Rutas.CATEGORIAS -> R.string.categorias_titulo
+                                else -> R.string.formulario_titulo
+                            }
+                        )
                     )
                 },
                 navigationIcon = {
@@ -96,10 +104,11 @@ fun YuntaApp() {
     ) { paddingInterno ->
         YuntaNavHost(
             navController = navController,
-            onMovimientoGuardado = {
+            onTerminado = { mensaje ->
                 navController.popBackStack()
-                scope.launch { snackbarHostState.showSnackbar(mensajeGuardado) }
+                mostrarMensaje(mensaje)
             },
+            onMensaje = mostrarMensaje,
             modifier = Modifier.padding(paddingInterno),
         )
     }

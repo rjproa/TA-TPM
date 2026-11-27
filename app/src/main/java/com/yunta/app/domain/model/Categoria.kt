@@ -9,4 +9,6 @@ data class Categoria(
     val tipo: TipoMovimiento,
     /** Solo las categorías de gasto pertenecen a un grupo del presupuesto. */
     val grupo: GrupoPresupuesto? = null,
+    /** Una categoría oculta no se ofrece al registrar, pero sus movimientos se conservan. */
+    val visible: Boolean = true,
 )

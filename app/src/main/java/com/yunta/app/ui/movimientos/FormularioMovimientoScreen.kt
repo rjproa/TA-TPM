@@ -1,6 +1,7 @@
 package com.yunta.app.ui.movimientos
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
@@ -9,9 +10,15 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.SegmentedButton
 import androidx.compose.material3.SegmentedButtonDefaults
@@ -20,29 +27,41 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.yunta.app.R
+import com.yunta.app.domain.aSoles
 import com.yunta.app.domain.model.MedioPago
 import com.yunta.app.domain.model.TipoMovimiento
+import com.yunta.app.domain.parsearMonto
 import com.yunta.app.ui.components.BotonPrimario
 import com.yunta.app.ui.components.CampoMonto
+import com.yunta.app.ui.components.DialogoConfirmacion
+import com.yunta.app.ui.components.SelectorCategoria
+import com.yunta.app.ui.components.SelectorFecha
 import com.yunta.app.ui.components.etiqueta
+import com.yunta.app.ui.components.textoDia
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
 fun FormularioMovimientoScreen(
-    onGuardado: () -> Unit,
+    onTerminado: (mensaje: Int) -> Unit,
     modifier: Modifier = Modifier,
     viewModel: FormularioMovimientoViewModel = viewModel(factory = FormularioMovimientoViewModel.Factory),
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
 
-    LaunchedEffect(uiState.guardado) {
-        if (uiState.guardado) onGuardado()
+    LaunchedEffect(uiState.resultado) {
+        uiState.resultado?.let(onTerminado)
+    }
+
+    if (uiState.cargando) {
+        Box(modifier.fillMaxSize(), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
+        return
     }
 
     Column(
@@ -74,28 +93,14 @@ fun FormularioMovimientoScreen(
             error = uiState.errorMonto?.let { stringResource(it) },
         )
 
-        Column {
-            Text(
-                stringResource(R.string.formulario_categoria),
-                style = MaterialTheme.typography.titleSmall,
-            )
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                uiState.categorias.forEach { categoria ->
-                    FilterChip(
-                        selected = categoria == uiState.categoriaSeleccionada,
-                        onClick = { viewModel.onCategoriaSeleccionada(categoria) },
-                        label = { Text(categoria.nombre) },
-                    )
-                }
-            }
-            uiState.errorCategoria?.let { error ->
-                Text(
-                    stringResource(error),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.error,
-                )
-            }
-        }
+        SelectorFecha(fecha = uiState.fecha, onFechaElegida = viewModel::onFechaCambiada)
+
+        SelectorCategoria(
+            categorias = uiState.categorias,
+            seleccionada = uiState.categoriaSeleccionada,
+            onSeleccionada = viewModel::onCategoriaSeleccionada,
+            error = uiState.errorCategoria?.let { stringResource(it) },
+        )
 
         Column {
             Text(
@@ -124,6 +129,28 @@ fun FormularioMovimientoScreen(
         BotonPrimario(
             texto = stringResource(R.string.formulario_guardar),
             onClick = viewModel::guardar,
+        )
+
+        if (uiState.editando) {
+            OutlinedButton(
+                onClick = viewModel::pedirEliminacion,
+                colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.error),
+                modifier = Modifier.fillMaxWidth(),
+            ) {
+                Icon(Icons.Filled.Delete, contentDescription = null)
+                Text("  " + stringResource(R.string.formulario_eliminar))
+            }
+        }
+    }
+
+    if (uiState.confirmandoEliminacion) {
+        val monto = parsearMonto(uiState.montoTexto)?.aSoles() ?: uiState.montoTexto
+        DialogoConfirmacion(
+            titulo = stringResource(R.string.eliminar_titulo),
+            mensaje = stringResource(R.string.eliminar_mensaje, monto, textoDia(uiState.fecha).lowercase()),
+            textoConfirmar = stringResource(R.string.accion_eliminar),
+            onConfirmar = viewModel::eliminar,
+            onCancelar = viewModel::cancelarEliminacion,
         )
     }
 }

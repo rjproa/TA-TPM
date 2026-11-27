@@ -3,10 +3,13 @@ package com.yunta.app.ui.navigation
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.navigation.NavHostController
+import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
+import androidx.navigation.navArgument
 import com.yunta.app.ui.ajustes.AjustesScreen
 import com.yunta.app.ui.asesor.AsesorScreen
+import com.yunta.app.ui.categorias.CategoriasScreen
 import com.yunta.app.ui.dashboard.DashboardScreen
 import com.yunta.app.ui.historial.HistorialScreen
 import com.yunta.app.ui.inicio.InicioScreen
@@ -15,21 +18,34 @@ import com.yunta.app.ui.movimientos.FormularioMovimientoScreen
 @Composable
 fun YuntaNavHost(
     navController: NavHostController,
-    onMovimientoGuardado: () -> Unit,
+    /** Cierra la pantalla actual y muestra el mensaje indicado. */
+    onTerminado: (mensaje: Int) -> Unit,
+    onMensaje: (mensaje: Int) -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val editar: (Long) -> Unit = { id -> navController.navigate(Rutas.editarMovimiento(id)) }
+
     NavHost(
         navController = navController,
         startDestination = DestinoPrincipal.INICIO.ruta,
         modifier = modifier,
     ) {
-        composable(DestinoPrincipal.INICIO.ruta) { InicioScreen() }
-        composable(DestinoPrincipal.HISTORIAL.ruta) { HistorialScreen() }
+        composable(DestinoPrincipal.INICIO.ruta) { InicioScreen(onMovimientoSeleccionado = editar) }
+        composable(DestinoPrincipal.HISTORIAL.ruta) { HistorialScreen(onMovimientoSeleccionado = editar) }
         composable(DestinoPrincipal.DASHBOARD.ruta) { DashboardScreen() }
         composable(DestinoPrincipal.ASESOR.ruta) { AsesorScreen() }
-        composable(DestinoPrincipal.AJUSTES.ruta) { AjustesScreen() }
-        composable(Rutas.NUEVO_MOVIMIENTO) {
-            FormularioMovimientoScreen(onGuardado = onMovimientoGuardado)
+        composable(DestinoPrincipal.AJUSTES.ruta) {
+            AjustesScreen(onCategorias = { navController.navigate(Rutas.CATEGORIAS) })
         }
+        composable(Rutas.NUEVO_MOVIMIENTO) {
+            FormularioMovimientoScreen(onTerminado = onTerminado)
+        }
+        composable(
+            Rutas.EDITAR_MOVIMIENTO,
+            arguments = listOf(navArgument(Rutas.ARG_ID) { type = NavType.LongType }),
+        ) {
+            FormularioMovimientoScreen(onTerminado = onTerminado)
+        }
+        composable(Rutas.CATEGORIAS) { CategoriasScreen(onMensaje = onMensaje) }
     }
 }

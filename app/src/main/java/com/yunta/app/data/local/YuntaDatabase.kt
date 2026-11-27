@@ -1,0 +1,42 @@
+package com.yunta.app.data.local
+
+import android.content.Context
+import androidx.room.Database
+import androidx.room.Room
+import androidx.room.RoomDatabase
+import androidx.room.TypeConverters
+import androidx.sqlite.db.SupportSQLiteDatabase
+import com.yunta.app.data.local.dao.CategoriaDao
+import com.yunta.app.data.local.dao.MovimientoDao
+import com.yunta.app.data.local.entity.CategoriaEntity
+import com.yunta.app.data.local.entity.MovimientoEntity
+
+@Database(
+    entities = [CategoriaEntity::class, MovimientoEntity::class],
+    version = 1,
+    exportSchema = true,
+)
+@TypeConverters(Convertidores::class)
+abstract class YuntaDatabase : RoomDatabase() {
+
+    abstract fun categoriaDao(): CategoriaDao
+    abstract fun movimientoDao(): MovimientoDao
+
+    companion object {
+        fun crear(context: Context): YuntaDatabase =
+            Room.databaseBuilder(context, YuntaDatabase::class.java, "yunta.db")
+                .addCallback(CargarCategoriasIniciales)
+                .build()
+    }
+
+    private object CargarCategoriasIniciales : Callback() {
+        override fun onCreate(db: SupportSQLiteDatabase) {
+            CategoriasIniciales.lista.forEach { semilla ->
+                db.execSQL(
+                    "INSERT INTO categorias (nombre, tipo, grupo, visible) VALUES (?, ?, ?, 1)",
+                    arrayOf(semilla.nombre, semilla.tipo.name, semilla.grupo?.name),
+                )
+            }
+        }
+    }
+}

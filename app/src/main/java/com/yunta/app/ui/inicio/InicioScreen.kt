@@ -21,6 +21,7 @@ import com.yunta.app.ui.components.TarjetaResumen
 
 @Composable
 fun InicioScreen(
+    onMovimientoSeleccionado: (Long) -> Unit,
     modifier: Modifier = Modifier,
     viewModel: InicioViewModel = viewModel(factory = InicioViewModel.Factory),
 ) {
@@ -62,7 +63,7 @@ fun InicioScreen(
             }
         }
         items(uiState.ultimosMovimientos, key = { it.id }) { movimiento ->
-            ItemMovimiento(movimiento)
+            ItemMovimiento(movimiento, onClick = { onMovimientoSeleccionado(movimiento.id) })
             HorizontalDivider()
         }
     }

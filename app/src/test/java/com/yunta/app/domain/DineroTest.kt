@@ -28,6 +28,18 @@ class DineroTest {
     }
 
     @Test
+    fun aTextoEditable_vuelveAlFormatoDelCampo() {
+        assertEquals("30", 3000L.aTextoEditable())
+        assertEquals("30.50", 3050L.aTextoEditable())
+        assertEquals("0.05", 5L.aTextoEditable())
+        assertEquals("1234.56", 123456L.aTextoEditable())
+        // Lo que se muestra al editar debe poder guardarse sin cambios.
+        listOf(1L, 99L, 100L, 3050L, 999_999_999L).forEach {
+            assertEquals(it, parsearMonto(it.aTextoEditable()))
+        }
+    }
+
+    @Test
     fun aSoles_formateaConMilesYDosDecimales() {
         assertEquals("S/ 0.00", 0L.aSoles())
         assertEquals("S/ 30.00", 3000L.aSoles())

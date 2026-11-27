@@ -17,6 +17,20 @@
     <string name="inicio_registrar">Registrar</string>
 
     <string name="formulario_titulo">Nuevo movimiento</string>
+    <string name="formulario_titulo_editar">Editar movimiento</string>
+    <string name="formulario_fecha">Fecha</string>
+    <string name="formulario_eliminar">Eliminar movimiento</string>
+    <string name="formulario_actualizado">Movimiento actualizado</string>
+    <string name="formulario_eliminado">Movimiento eliminado</string>
+    <string name="formulario_no_encontrado">Este movimiento ya no existe</string>
+    <string name="eliminar_titulo">¿Eliminar este movimiento?</string>
+    <string name="eliminar_mensaje">Se borrará %1$s de %2$s. Esta acción no se puede deshacer.</string>
+    <string name="accion_eliminar">Eliminar</string>
+    <string name="accion_cancelar">Cancelar</string>
+    <string name="accion_aceptar">Aceptar</string>
+    <string name="accion_guardar">Guardar</string>
+    <string name="fecha_hoy">Hoy</string>
+    <string name="fecha_ayer">Ayer</string>
     <string name="formulario_tipo_gasto">Gasto</string>
     <string name="formulario_tipo_ingreso">Ingreso</string>
     <string name="formulario_monto">Monto</string>
@@ -35,10 +49,56 @@
     <string name="medio_tarjeta">Tarjeta</string>
 
     <string name="en_construccion_mensaje">Esta sección llegará en una próxima fase.</string>
-    <string name="historial_descripcion">Aquí verás todos tus movimientos, con filtros por fecha, categoría y medio de pago.</string>
+
+    <string name="historial_filtro_fecha">Fecha</string>
+    <string name="historial_filtro_categoria">Categoría</string>
+    <string name="historial_filtro_medio">Medio de pago</string>
+    <string name="historial_filtro_limpiar">Quitar filtros</string>
+    <string name="historial_todas">Todas</string>
+    <string name="historial_todos">Todos</string>
+    <string name="historial_ultimos_7">Últimos 7 días</string>
+    <string name="historial_este_mes">Este mes</string>
+    <string name="historial_mes_anterior">Mes anterior</string>
+    <string name="historial_rango">Elegir fechas…</string>
+    <string name="historial_rango_titulo">Elige el rango de fechas</string>
+    <string name="historial_vacio">Aún no registras movimientos. Toca «Registrar» en Inicio para empezar.</string>
+    <string name="historial_vacio_filtros">No hay movimientos con estos filtros.</string>
+    <plurals name="historial_resumen">
+        <item quantity="one">%1$d movimiento · Ingresos %2$s · Gastos %3$s</item>
+        <item quantity="many">%1$d movimientos · Ingresos %2$s · Gastos %3$s</item>
+        <item quantity="other">%1$d movimientos · Ingresos %2$s · Gastos %3$s</item>
+    </plurals>
+    <string name="historial_categoria_oculta">%1$s (oculta)</string>
+
+    <string name="categorias_titulo">Categorías</string>
+    <string name="categorias_descripcion">Crea, renombra u oculta categorías. Una categoría oculta no aparece al registrar, pero sus movimientos se conservan.</string>
+    <string name="categorias_gastos">Gastos</string>
+    <string name="categorias_ingresos">Ingresos</string>
+    <string name="categorias_nueva">Nueva categoría</string>
+    <string name="categorias_editar">Editar categoría</string>
+    <string name="categorias_nombre">Nombre</string>
+    <string name="categorias_tipo">Tipo</string>
+    <string name="categorias_grupo">Grupo del presupuesto</string>
+    <string name="categorias_visible">Mostrar al registrar</string>
+    <string name="categorias_oculta">Oculta</string>
+    <string name="categorias_guardada">Categoría guardada</string>
+    <string name="error_nombre_vacio">Escribe un nombre</string>
+    <plurals name="error_nombre_largo">
+        <item quantity="one">Usa %1$d carácter como máximo</item>
+        <item quantity="many">Usa %1$d caracteres como máximo</item>
+        <item quantity="other">Usa %1$d caracteres como máximo</item>
+    </plurals>
+    <string name="error_nombre_repetido">Ya existe una categoría con ese nombre</string>
+    <string name="error_grupo">Elige un grupo</string>
+    <string name="grupo_necesidad">Necesidad</string>
+    <string name="grupo_gusto">Gusto</string>
+    <string name="grupo_ahorro">Ahorro</string>
+
+    <string name="ajustes_categorias">Categorías</string>
+    <string name="ajustes_categorias_detalle">Crear, editar y ocultar categorías</string>
     <string name="dashboard_descripcion">Aquí verás gráficos de tus gastos por categoría y su evolución en el tiempo.</string>
     <string name="asesor_descripcion">Aquí podrás conversar con Yunta y preguntarle antes de comprar.</string>
     <string name="ajustes_version">Versión %1$s (%2$d)</string>
     <string name="ajustes_compilacion">Compilación: %1$s · %2$s</string>
-    <string name="ajustes_descripcion">Aquí configurarás tu presupuesto, categorías y recordatorios.</string>
+    <string name="ajustes_descripcion">Aquí configurarás tu presupuesto y tus recordatorios.</string>
 </resources>

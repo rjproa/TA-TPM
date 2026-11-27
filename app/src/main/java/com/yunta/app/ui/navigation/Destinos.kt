@@ -25,5 +25,10 @@ enum class DestinoPrincipal(
 
 /** Pantallas a las que se llega desde otra pantalla, sin barra inferior. */
 object Rutas {
+    const val ARG_ID = "id"
     const val NUEVO_MOVIMIENTO = "movimientos/nuevo"
+    const val EDITAR_MOVIMIENTO = "movimientos/editar/{$ARG_ID}"
+    const val CATEGORIAS = "ajustes/categorias"
+
+    fun editarMovimiento(id: Long) = "movimientos/editar/$id"
 }

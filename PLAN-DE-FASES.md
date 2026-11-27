@@ -12,7 +12,7 @@ El plan incluye todo el alcance acordado y no está atado a fechas. Cada fase te
 | 1 | Movimientos | Registrar, editar, eliminar y consultar ingresos y gastos reales | Ninguna |
 | 2 | Presupuesto | Saber cuánto le queda en necesidades, gustos y ahorro, y recibir alertas | Ninguna |
 | 3 | Hábitos | Mantener una racha, recibir un recordatorio diario y automatizar gastos fijos | Ninguna |
-| 4 | Dashboard | Ver gráficos de sus gastos por categoría y en el tiempo | Ninguna |
+| 4 | Dashboard y mapa | Ver gráficos de sus gastos por categoría y en el tiempo, y un mapa de dónde gastó | Ninguna |
 | 5 | Asesor Yunta | Chatear con Yunta por texto y registrar gastos desde el chat | Groq, Google AI Studio, OpenRouter |
 | 6 | Voz | Dictar gastos, preguntar hablando y escuchar la respuesta | Ninguna |
 | 7 | Cuenta y respaldo | Iniciar sesión y recuperar sus datos en otro teléfono | Firebase |
@@ -33,13 +33,14 @@ Para la entrega del 15 de octubre, el avance de la app es la fase 0.
 | IA | Selector propio que prueba Groq, luego Gemini, luego OpenRouter, y si todos fallan responde sin IA |
 | Voz | Reconocimiento y síntesis de voz incluidos en Android |
 | Gráficos | Vico |
+| Mapa | OpenStreetMap con osmdroid; la ubicación se obtiene con el proveedor de Google Play Services. Ninguno pide clave ni tarjeta (Google Maps exige registrar una cuenta de facturación) |
 | Tareas programadas | WorkManager |
 | Dependencias entre clases | Contenedor manual (`AppContainer`), sin librerías de inyección |
 | Android | Mínimo Android 8 (API 26); compilación con SDK 37 |
 | Entorno | Android Studio 2026.1.4, JDK 21 |
 | Costo | Cero. Ningún servicio requiere tarjeta |
 
-Versiones en uso desde la fase 0: plugin de Gradle 9.4.0, Gradle 9.6.0, Kotlin 2.2.10, Compose BOM 2026.09.00, Navigation 2.10.2 y Lifecycle 2.11.0. Las de Room (2.8.5 prevista), Retrofit, Vico y WorkManager se fijan en la fase que las incorpora. Todas quedan anotadas en `gradle/libs.versions.toml`.
+Versiones en uso desde la fase 0: plugin de Gradle 9.4.0, Gradle 9.6.0, Kotlin 2.2.10, Compose BOM 2026.09.00, Navigation 2.10.2 y Lifecycle 2.11.0. Desde la fase 1: Room 2.8.5 y KSP 2.3.14. Las de Retrofit, Vico, WorkManager y osmdroid se fijan en la fase que las incorpora. Todas quedan anotadas en `gradle/libs.versions.toml`.
 
 ## Convenciones
 
@@ -76,7 +77,7 @@ com/yunta/app/
 | Tabla (Room) | Contenido | Fase |
 |---|---|---|
 | `categorias` | Nombre, icono, grupo (necesidad, gusto o ahorro), tipo (ingreso o gasto), visible | 1 |
-| `movimientos` | Tipo, monto, categoría, fecha, medio de pago, nota, origen (manual, voz, chat, recurrente) | 1 |
+| `movimientos` | Tipo, monto, categoría, fecha, medio de pago, nota, origen (manual, voz, chat, recurrente); latitud y longitud opcionales desde la fase 4 | 1 |
 | `ajustes` | Fila única: ingreso mensual, día de inicio del periodo, porcentajes, hora del recordatorio, lectura en voz alta | 2 |
 | `dias_sin_gasto` | Días marcados como "hoy no gasté" | 3 |
 | `gastos_recurrentes` | Monto, categoría, medio de pago, día del mes, activo, último mes aplicado | 3 |
@@ -232,17 +233,19 @@ En Firestore (fase 7) cada usuario tiene sus datos bajo `usuarios/{uid}/...` con
 
 ---
 
-## Fase 4: Dashboard
+## Fase 4: Dashboard y mapa
 
-**Entregable:** el usuario entiende sus gastos de un vistazo con gráficos.
+**Entregable:** el usuario entiende sus gastos de un vistazo con gráficos y ve en un mapa dónde gastó.
 
-**Requerimientos:** RF12, RF13.
+**Requerimientos:** RF12, RF13, RF24.
 
 **Qué haremos**
 - Gráfico de gasto por categoría del periodo.
 - Gráfico de evolución del gasto por día o semana.
 - Comparación con periodos anteriores.
 - Selector de periodo y estado vacío cuando no hay datos.
+- Opción «Guardar ubicación» en el formulario de gasto, apagada por defecto; el permiso se pide solo al activarla.
+- Mapa de gastos con OpenStreetMap (osmdroid), al que se entra desde el Dashboard: un marcador por gasto del periodo con ubicación.
 
 **Archivos que se crean**
 - `data/local/dao/ResumenDao.kt` (consultas agregadas).
@@ -251,13 +254,19 @@ En Firestore (fase 7) cada usuario tiene sus datos bajo `usuarios/{uid}/...` con
 - `ui/dashboard/DashboardViewModel.kt`.
 - `ui/dashboard/GraficoCategorias.kt`, `ui/dashboard/GraficoEvolucion.kt`, `ui/dashboard/ComparacionPeriodos.kt`.
 - `ui/components/SelectorPeriodo.kt`, `ui/components/EstadoVacio.kt`.
+- `ubicacion/ProveedorUbicacion.kt` (ubicación actual con Google Play Services).
+- `ui/mapa/MapaGastosScreen.kt`, `ui/mapa/MapaGastosViewModel.kt`.
+- Cambios: columnas `latitud` y `longitud` en `movimientos` con la migración 1 → 2 de Room; permisos de ubicación e internet en `AndroidManifest.xml`; agente de usuario de osmdroid con el nombre del paquete, como pide la política de uso de los mapas de OpenStreetMap.
 
-**Qué necesitas tener:** nada nuevo. Conviene cargar datos de varios meses para probar.
+**Qué necesitas tener:** nada nuevo. Conviene cargar datos de varios meses para probar. Para la ubicación, en el emulador se fija una posición desde «Extended controls → Location».
 
 **Terminado cuando**
 - Los totales de los gráficos coinciden con la suma del historial filtrado por el mismo periodo.
 - Cambiar de periodo actualiza los tres bloques.
 - Sin movimientos se muestra un mensaje, no un gráfico roto.
+- Un gasto guardado con ubicación aparece como marcador en el mapa; al tocarlo se ven su categoría, monto y fecha.
+- Si se niega el permiso, el gasto se guarda sin ubicación y la app sigue funcionando.
+- Los movimientos de la fase 1 siguen ahí tras la migración.
 
 **Informe:** sección 5, diseño de interfaces y mapa de navegación.
 
@@ -480,10 +489,10 @@ En Firestore (fase 7) cada usuario tiene sus datos bajo `usuarios/{uid}/...` con
 | RF21 | Recordatorio diario | 3 |
 | RF22 | Ranking de rachas entre amigos | 8 |
 | RF23 | Respaldo y restauración en la nube | 7 |
+| RF24 | Guardar de forma opcional la ubicación de un gasto y verlo en un mapa | 4 |
 
 ## Fuera del alcance
 
-- Mapa y geolocalización, salvo que el docente los exija.
 - Activación por palabra clave ("oye Yunta").
 - Varias monedas, metas de ahorro y conexión con bancos.
 - Fotos de comprobantes: el almacenamiento de archivos de Firebase ya no es gratuito.

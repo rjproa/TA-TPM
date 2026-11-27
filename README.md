@@ -2,7 +2,7 @@
 
 App Android de control de gastos personales con un asesor al que se le habla o escribe.
 
-El plan de construcción está en [PLAN-DE-FASES.md](PLAN-DE-FASES.md). Estado actual: fase 0 (base y esqueleto) terminada.
+El plan de construcción está en [PLAN-DE-FASES.md](PLAN-DE-FASES.md). Estado actual: fases 0 (base y esqueleto) y 1 (movimientos con Room) terminadas.
 
 ## Descargar la app
 

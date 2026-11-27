@@ -1,5 +1,6 @@
 package com.yunta.app.ui.components
 
+import androidx.compose.foundation.clickable
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -12,16 +13,17 @@ import com.yunta.app.domain.model.MedioPago
 import com.yunta.app.domain.model.Movimiento
 import com.yunta.app.domain.model.TipoMovimiento
 import com.yunta.app.ui.theme.YuntaTheme
-import java.time.format.DateTimeFormatter
-import java.util.Locale
-
-private val FORMATO_FECHA = DateTimeFormatter.ofPattern("d MMM", Locale.forLanguageTag("es-PE"))
 
 @Composable
-fun ItemMovimiento(movimiento: Movimiento, modifier: Modifier = Modifier) {
+fun ItemMovimiento(
+    movimiento: Movimiento,
+    modifier: Modifier = Modifier,
+    mostrarFecha: Boolean = true,
+    onClick: (() -> Unit)? = null,
+) {
     val esIngreso = movimiento.tipo == TipoMovimiento.INGRESO
     val detalle = listOf(
-        movimiento.fecha.format(FORMATO_FECHA),
+        if (mostrarFecha) movimiento.fecha.textoCorto() else "",
         stringResource(movimiento.medioPago.etiqueta()),
         movimiento.nota,
     ).filter { it.isNotBlank() }.joinToString(" · ")
@@ -36,7 +38,7 @@ fun ItemMovimiento(movimiento: Movimiento, modifier: Modifier = Modifier) {
                 color = if (esIngreso) YuntaTheme.colores.ingreso else YuntaTheme.colores.gasto,
             )
         },
-        modifier = modifier,
+        modifier = if (onClick != null) modifier.clickable(onClick = onClick) else modifier,
     )
 }
 

@@ -25,7 +25,7 @@ private const val MAXIMO_ULTIMOS = 5
 
 class InicioViewModel(repository: MovimientoRepository) : ViewModel() {
 
-    val uiState: StateFlow<InicioUiState> = repository.movimientos
+    val uiState: StateFlow<InicioUiState> = repository.observar()
         .map { movimientos -> resumir(movimientos, YearMonth.now()) }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), InicioUiState())
 

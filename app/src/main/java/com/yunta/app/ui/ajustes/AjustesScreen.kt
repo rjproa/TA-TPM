@@ -1,8 +1,15 @@
 package com.yunta.app.ui.ajustes
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
+import androidx.compose.material.icons.filled.Category
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
+import androidx.compose.material3.ListItem
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -16,11 +23,19 @@ import com.yunta.app.ui.components.PantallaEnConstruccion
 import com.yunta.app.ui.navigation.DestinoPrincipal
 
 @Composable
-fun AjustesScreen(modifier: Modifier = Modifier) {
+fun AjustesScreen(onCategorias: () -> Unit, modifier: Modifier = Modifier) {
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
         modifier = modifier.fillMaxSize(),
     ) {
+        ListItem(
+            headlineContent = { Text(stringResource(R.string.ajustes_categorias)) },
+            supportingContent = { Text(stringResource(R.string.ajustes_categorias_detalle)) },
+            leadingContent = { Icon(Icons.Filled.Category, contentDescription = null) },
+            trailingContent = { Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null) },
+            modifier = Modifier.clickable(onClick = onCategorias),
+        )
+        HorizontalDivider()
         PantallaEnConstruccion(
             icono = DestinoPrincipal.AJUSTES.icono,
             descripcion = stringResource(R.string.ajustes_descripcion),
