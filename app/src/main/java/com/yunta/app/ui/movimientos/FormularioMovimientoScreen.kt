@@ -1,14 +1,20 @@
 package com.yunta.app.ui.movimientos
 
+import android.Manifest
+import android.content.pm.PackageManager
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Delete
@@ -23,14 +29,18 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.SegmentedButton
 import androidx.compose.material3.SegmentedButtonDefaults
 import androidx.compose.material3.SingleChoiceSegmentedButtonRow
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import androidx.core.content.ContextCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.yunta.app.R
@@ -54,6 +64,23 @@ fun FormularioMovimientoScreen(
     viewModel: FormularioMovimientoViewModel = viewModel(factory = FormularioMovimientoViewModel.Factory),
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    val contexto = LocalContext.current
+    val pedirPermisoUbicacion = rememberLauncherForActivityResult(
+        ActivityResultContracts.RequestPermission(),
+    ) { concedido ->
+        if (concedido) viewModel.onGuardarUbicacionCambiado(true) else viewModel.onPermisoUbicacionDenegado()
+    }
+    val alCambiarUbicacion: (Boolean) -> Unit = { activo ->
+        val tienePermiso = ContextCompat.checkSelfPermission(
+            contexto,
+            Manifest.permission.ACCESS_COARSE_LOCATION,
+        ) == PackageManager.PERMISSION_GRANTED
+        when {
+            !activo || tienePermiso || uiState.ubicacionGuardada != null ->
+                viewModel.onGuardarUbicacionCambiado(activo)
+            else -> pedirPermisoUbicacion.launch(Manifest.permission.ACCESS_COARSE_LOCATION)
+        }
+    }
 
     LaunchedEffect(uiState.resultado) {
         uiState.resultado?.let(onTerminado)
@@ -126,9 +153,37 @@ fun FormularioMovimientoScreen(
             modifier = Modifier.fillMaxWidth(),
         )
 
+        if (uiState.tipo == TipoMovimiento.GASTO) {
+            Column {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    modifier = Modifier.toggleable(
+                        value = uiState.guardarUbicacion,
+                        role = Role.Switch,
+                        onValueChange = alCambiarUbicacion,
+                    ),
+                ) {
+                    Text(
+                        stringResource(R.string.formulario_guardar_ubicacion),
+                        style = MaterialTheme.typography.bodyLarge,
+                        modifier = Modifier.weight(1f),
+                    )
+                    Switch(checked = uiState.guardarUbicacion, onCheckedChange = null)
+                }
+                if (uiState.permisoUbicacionDenegado) {
+                    Text(
+                        stringResource(R.string.formulario_ubicacion_denegada),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.error,
+                    )
+                }
+            }
+        }
+
         BotonPrimario(
             texto = stringResource(R.string.formulario_guardar),
             onClick = viewModel::guardar,
+            habilitado = !uiState.guardando,
         )
 
         if (uiState.editando) {

@@ -12,5 +12,9 @@ fun periodoQueContiene(fecha: LocalDate, diaInicio: Int): Periodo {
     return Periodo(desde, siguiente.minusDays(1))
 }
 
+/** Periodo inmediatamente anterior al dado, con el mismo día de cobro. */
+fun periodoAnterior(periodo: Periodo, diaInicio: Int): Periodo =
+    periodoQueContiene(periodo.desde.minusDays(1), diaInicio)
+
 private fun inicioEn(mes: YearMonth, diaInicio: Int): LocalDate =
     mes.atDay(minOf(diaInicio, mes.lengthOfMonth()))

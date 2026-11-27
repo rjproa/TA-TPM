@@ -26,11 +26,17 @@ enum class DestinoPrincipal(
 /** Pantallas a las que se llega desde otra pantalla, sin barra inferior. */
 object Rutas {
     const val ARG_ID = "id"
+    const val ARG_DESDE = "desde"
+    const val ARG_HASTA = "hasta"
     const val NUEVO_MOVIMIENTO = "movimientos/nuevo"
     const val EDITAR_MOVIMIENTO = "movimientos/editar/{$ARG_ID}"
     const val CATEGORIAS = "ajustes/categorias"
     const val PRESUPUESTO = "ajustes/presupuesto"
     const val RECURRENTES = "ajustes/recurrentes"
+    const val MAPA_GASTOS = "dashboard/mapa/{$ARG_DESDE}/{$ARG_HASTA}"
 
     fun editarMovimiento(id: Long) = "movimientos/editar/$id"
+
+    /** Los extremos del periodo viajan como día de la época (LocalDate.toEpochDay). */
+    fun mapaGastos(desde: Long, hasta: Long) = "dashboard/mapa/$desde/$hasta"
 }

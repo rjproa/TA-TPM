@@ -72,6 +72,7 @@ fun YuntaApp() {
                                 rutaActual == Rutas.CATEGORIAS -> R.string.categorias_titulo
                                 rutaActual == Rutas.PRESUPUESTO -> R.string.presupuesto_titulo
                                 rutaActual == Rutas.RECURRENTES -> R.string.recurrentes_titulo
+                                rutaActual == Rutas.MAPA_GASTOS -> R.string.mapa_titulo
                                 else -> R.string.formulario_titulo
                             }
                         )

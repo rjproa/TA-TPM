@@ -93,7 +93,43 @@
 
     <string name="ajustes_categorias">Categorías</string>
     <string name="ajustes_categorias_detalle">Crear, editar y ocultar categorías</string>
-    <string name="dashboard_descripcion">Aquí verás gráficos de tus gastos por categoría y su evolución en el tiempo.</string>
+
+    <string name="formulario_guardar_ubicacion">Guardar ubicación</string>
+    <string name="formulario_ubicacion_denegada">Sin permiso de ubicación: el gasto se guardará sin ubicación.</string>
+
+    <string name="dashboard_periodo_anterior">Periodo anterior</string>
+    <string name="dashboard_periodo_siguiente">Periodo siguiente</string>
+    <string name="dashboard_gasto_total">Gasto del periodo</string>
+    <string name="dashboard_por_categoria">Gasto por categoría</string>
+    <string name="dashboard_evolucion">Evolución del gasto</string>
+    <string name="dashboard_por_dia">Por día</string>
+    <string name="dashboard_por_semana">Por semana</string>
+    <string name="dashboard_comparacion">Últimos 6 periodos</string>
+    <string name="dashboard_comparacion_menos">%1$d %% menos que el periodo anterior</string>
+    <string name="dashboard_comparacion_mas">%1$d %% más que el periodo anterior</string>
+    <string name="dashboard_comparacion_igual">Igual que el periodo anterior</string>
+    <string name="dashboard_comparacion_sin_base">El periodo anterior no tuvo gastos</string>
+    <string name="dashboard_monto_porcentaje">%1$s · %2$d %%</string>
+    <string name="dashboard_eje_monto">S/ %1$d</string>
+    <string name="dashboard_ver_mapa">Ver mapa de gastos</string>
+    <string name="dashboard_vacio_titulo">Sin gastos en este periodo</string>
+    <string name="dashboard_vacio_mensaje">Cuando registres gastos, aquí verás cómo se reparten.</string>
+
+    <string name="mapa_titulo">Mapa de gastos</string>
+    <string name="mapa_vacio">No hay gastos con ubicación en este periodo</string>
+    <string name="mapa_detalle">%1$s · %2$s</string>
+    <string name="mapa_linea_gasto">%1$s · %2$s · %3$s</string>
+    <plurals name="mapa_varios_gastos">
+        <item quantity="one">%1$d gasto</item>
+        <item quantity="many">%1$d gastos</item>
+        <item quantity="other">%1$d gastos</item>
+    </plurals>
+    <plurals name="mapa_y_mas">
+        <item quantity="one">y %1$d más</item>
+        <item quantity="many">y %1$d más</item>
+        <item quantity="other">y %1$d más</item>
+    </plurals>
+
     <string name="asesor_descripcion">Aquí podrás conversar con Yunta y preguntarle antes de comprar.</string>
     <string name="ajustes_version">Versión %1$s (%2$d)</string>
     <string name="ajustes_compilacion">Compilación: %1$s · %2$s</string>

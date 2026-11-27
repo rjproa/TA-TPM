@@ -35,6 +35,8 @@ data class MovimientoEntity(
     @ColumnInfo(name = "medio_pago") val medioPago: MedioPago,
     val nota: String,
     val origen: OrigenMovimiento,
+    val latitud: Double? = null,
+    val longitud: Double? = null,
 )
 
 data class MovimientoConCategoria(
@@ -52,6 +54,8 @@ fun MovimientoConCategoria.aDominio() = Movimiento(
     medioPago = movimiento.medioPago,
     nota = movimiento.nota,
     origen = movimiento.origen,
+    latitud = movimiento.latitud,
+    longitud = movimiento.longitud,
 )
 
 fun Movimiento.aEntidad() = MovimientoEntity(
@@ -63,4 +67,6 @@ fun Movimiento.aEntidad() = MovimientoEntity(
     medioPago = medioPago,
     nota = nota.trim(),
     origen = origen,
+    latitud = latitud,
+    longitud = longitud,
 )

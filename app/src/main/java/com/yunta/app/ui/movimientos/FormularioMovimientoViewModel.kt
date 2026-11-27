@@ -19,6 +19,8 @@ import com.yunta.app.domain.model.Movimiento
 import com.yunta.app.domain.model.OrigenMovimiento
 import com.yunta.app.domain.model.TipoMovimiento
 import com.yunta.app.domain.parsearMonto
+import com.yunta.app.ubicacion.Coordenadas
+import com.yunta.app.ubicacion.ProveedorUbicacion
 import com.yunta.app.ui.navigation.Rutas
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -41,6 +43,11 @@ data class FormularioUiState(
     val origen: OrigenMovimiento = OrigenMovimiento.MANUAL,
     @param:StringRes val errorMonto: Int? = null,
     @param:StringRes val errorCategoria: Int? = null,
+    val guardarUbicacion: Boolean = false,
+    /** Ubicación que ya tenía el gasto que se edita; se conserva mientras el interruptor siga encendido. */
+    val ubicacionGuardada: Coordenadas? = null,
+    val permisoUbicacionDenegado: Boolean = false,
+    val guardando: Boolean = false,
     val confirmandoEliminacion: Boolean = false,
     /** Mensaje para mostrar al volver; cuando deja de ser nulo, la pantalla se cierra. */
     @param:StringRes val resultado: Int? = null,
@@ -57,6 +64,7 @@ data class FormularioUiState(
 class FormularioMovimientoViewModel(
     private val movimientos: MovimientoRepository,
     categorias: CategoriaRepository,
+    private val ubicacion: ProveedorUbicacion,
     savedStateHandle: SavedStateHandle,
 ) : ViewModel() {
 
@@ -91,9 +99,17 @@ class FormularioMovimientoViewModel(
                     medioPago = movimiento.medioPago,
                     nota = movimiento.nota,
                     origen = movimiento.origen,
+                    guardarUbicacion = movimiento.latitud != null && movimiento.longitud != null,
+                    ubicacionGuardada = coordenadasDe(movimiento),
                 )
             }
         }
+    }
+
+    private fun coordenadasDe(movimiento: Movimiento): Coordenadas? {
+        val latitud = movimiento.latitud ?: return null
+        val longitud = movimiento.longitud ?: return null
+        return Coordenadas(latitud, longitud)
     }
 
     fun onTipoCambiado(tipo: TipoMovimiento) {
@@ -122,8 +138,18 @@ class FormularioMovimientoViewModel(
         _uiState.update { it.copy(nota = nota) }
     }
 
+    fun onGuardarUbicacionCambiado(activo: Boolean) {
+        _uiState.update { it.copy(guardarUbicacion = activo, permisoUbicacionDenegado = false) }
+    }
+
+    /** El usuario no dio el permiso: el interruptor queda apagado y el gasto se guardará sin ubicación. */
+    fun onPermisoUbicacionDenegado() {
+        _uiState.update { it.copy(guardarUbicacion = false, permisoUbicacionDenegado = true) }
+    }
+
     fun guardar() {
         val estado = _uiState.value
+        if (estado.guardando) return
         val monto = parsearMonto(estado.montoTexto)
         val errorMonto = when {
             estado.montoTexto.isBlank() -> R.string.error_monto_vacio
@@ -139,24 +165,41 @@ class FormularioMovimientoViewModel(
             return
         }
 
+        _uiState.update { it.copy(guardando = true) }
+        viewModelScope.launch {
+            val coordenadas = when {
+                estado.tipo != TipoMovimiento.GASTO || !estado.guardarUbicacion -> null
+                estado.ubicacionGuardada != null -> estado.ubicacionGuardada
+                else -> ubicacion.obtenerActual()
+            }
+            guardarMovimiento(estado, monto, categoria = estado.categoriaSeleccionada, coordenadas)
+        }
+    }
+
+    private suspend fun guardarMovimiento(
+        estado: FormularioUiState,
+        monto: Long,
+        categoria: Categoria,
+        coordenadas: Coordenadas?,
+    ) {
         val movimiento = Movimiento(
             id = estado.idEditando ?: 0,
             tipo = estado.tipo,
             montoCentimos = monto,
-            categoria = estado.categoriaSeleccionada,
+            categoria = categoria,
             fecha = estado.fecha,
             medioPago = estado.medioPago,
             nota = estado.nota.trim(),
             origen = estado.origen,
+            latitud = coordenadas?.latitud,
+            longitud = coordenadas?.longitud,
         )
-        viewModelScope.launch {
-            if (estado.editando) {
-                movimientos.actualizar(movimiento)
-                _uiState.update { it.copy(resultado = R.string.formulario_actualizado) }
-            } else {
-                movimientos.agregar(movimiento)
-                _uiState.update { it.copy(resultado = R.string.formulario_guardado) }
-            }
+        if (estado.editando) {
+            movimientos.actualizar(movimiento)
+            _uiState.update { it.copy(guardando = false, resultado = R.string.formulario_actualizado) }
+        } else {
+            movimientos.agregar(movimiento)
+            _uiState.update { it.copy(guardando = false, resultado = R.string.formulario_guardado) }
         }
     }
 
@@ -179,6 +222,7 @@ class FormularioMovimientoViewModel(
                 FormularioMovimientoViewModel(
                     app.container.movimientoRepository,
                     app.container.categoriaRepository,
+                    app.container.proveedorUbicacion,
                     createSavedStateHandle(),
                 )
             }

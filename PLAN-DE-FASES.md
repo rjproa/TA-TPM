@@ -40,7 +40,7 @@ Para la entrega del 15 de octubre, el avance de la app es la fase 0.
 | Entorno | Android Studio 2026.1.4, JDK 21 |
 | Costo | Cero. Ningún servicio requiere tarjeta |
 
-Versiones en uso desde la fase 0: plugin de Gradle 9.4.0, Gradle 9.6.0, Kotlin 2.2.10, Compose BOM 2026.09.00, Navigation 2.10.2 y Lifecycle 2.11.0. Desde la fase 1: Room 2.8.5 y KSP 2.3.14. Desde la fase 3: WorkManager 2.12.0. Las de Retrofit, Vico y osmdroid se fijan en la fase que las incorpora. Todas quedan anotadas en `gradle/libs.versions.toml`.
+Versiones en uso desde la fase 0: plugin de Gradle 9.4.0, Gradle 9.6.0, Kotlin 2.2.10, Compose BOM 2026.09.00, Navigation 2.10.2 y Lifecycle 2.11.0. Desde la fase 1: Room 2.8.5 y KSP 2.3.14. Desde la fase 3: WorkManager 2.12.0. Desde la fase 4: Vico 3.2.3, osmdroid 6.1.20 y play-services-location 21.4.0. La de Retrofit se fija en la fase que la incorpora. Todas quedan anotadas en `gradle/libs.versions.toml`.
 
 ## Convenciones
 
@@ -250,13 +250,14 @@ En Firestore (fase 7) cada usuario tiene sus datos bajo `usuarios/{uid}/...` con
 **Archivos que se crean**
 - `data/local/dao/ResumenDao.kt` (consultas agregadas).
 - `data/repository/ResumenRepository.kt`.
-- `domain/model/GastoPorCategoria.kt`, `domain/model/PuntoEvolucion.kt`.
+- `domain/model/GastoPorCategoria.kt`, `domain/model/PuntoEvolucion.kt`, `domain/model/ComparacionPeriodos.kt`.
+- `domain/CalculadoraResumen.kt` (porcentajes, serie por día, semanas y comparación) y su prueba `CalculadoraResumenTest.kt`.
 - `ui/dashboard/DashboardViewModel.kt`.
 - `ui/dashboard/GraficoCategorias.kt`, `ui/dashboard/GraficoEvolucion.kt`, `ui/dashboard/ComparacionPeriodos.kt`.
 - `ui/components/SelectorPeriodo.kt`, `ui/components/EstadoVacio.kt`.
 - `ubicacion/ProveedorUbicacion.kt` (ubicación actual con Google Play Services).
 - `ui/mapa/MapaGastosScreen.kt`, `ui/mapa/MapaGastosViewModel.kt`.
-- Cambios: columnas `latitud` y `longitud` en `movimientos` con la migración 1 → 2 de Room; permisos de ubicación e internet en `AndroidManifest.xml`; agente de usuario de osmdroid con el nombre del paquete, como pide la política de uso de los mapas de OpenStreetMap.
+- Cambios: columnas `latitud` y `longitud` en `movimientos` con la migración 3 → 4 de Room; permisos de ubicación e internet en `AndroidManifest.xml`; agente de usuario de osmdroid con el nombre del paquete, como pide la política de uso de los mapas de OpenStreetMap.
 
 **Qué necesitas tener:** nada nuevo. Conviene cargar datos de varios meses para probar. Para la ubicación, en el emulador se fija una posición desde «Extended controls → Location».
 

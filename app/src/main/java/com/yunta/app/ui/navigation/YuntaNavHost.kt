@@ -13,6 +13,7 @@ import com.yunta.app.ui.categorias.CategoriasScreen
 import com.yunta.app.ui.dashboard.DashboardScreen
 import com.yunta.app.ui.historial.HistorialScreen
 import com.yunta.app.ui.inicio.InicioScreen
+import com.yunta.app.ui.mapa.MapaGastosScreen
 import com.yunta.app.ui.movimientos.FormularioMovimientoScreen
 import com.yunta.app.ui.presupuesto.PresupuestoScreen
 import com.yunta.app.ui.recurrentes.RecurrentesScreen
@@ -34,7 +35,13 @@ fun YuntaNavHost(
     ) {
         composable(DestinoPrincipal.INICIO.ruta) { InicioScreen(onMovimientoSeleccionado = editar) }
         composable(DestinoPrincipal.HISTORIAL.ruta) { HistorialScreen(onMovimientoSeleccionado = editar) }
-        composable(DestinoPrincipal.DASHBOARD.ruta) { DashboardScreen() }
+        composable(DestinoPrincipal.DASHBOARD.ruta) {
+            DashboardScreen(
+                onVerMapa = { desde, hasta ->
+                    navController.navigate(Rutas.mapaGastos(desde.toEpochDay(), hasta.toEpochDay()))
+                },
+            )
+        }
         composable(DestinoPrincipal.ASESOR.ruta) { AsesorScreen() }
         composable(DestinoPrincipal.AJUSTES.ruta) {
             AjustesScreen(
@@ -51,6 +58,15 @@ fun YuntaNavHost(
             arguments = listOf(navArgument(Rutas.ARG_ID) { type = NavType.LongType }),
         ) {
             FormularioMovimientoScreen(onTerminado = onTerminado)
+        }
+        composable(
+            Rutas.MAPA_GASTOS,
+            arguments = listOf(
+                navArgument(Rutas.ARG_DESDE) { type = NavType.LongType },
+                navArgument(Rutas.ARG_HASTA) { type = NavType.LongType },
+            ),
+        ) {
+            MapaGastosScreen()
         }
         composable(Rutas.CATEGORIAS) { CategoriasScreen(onMensaje = onMensaje) }
         composable(Rutas.RECURRENTES) { RecurrentesScreen(onMensaje = onMensaje) }

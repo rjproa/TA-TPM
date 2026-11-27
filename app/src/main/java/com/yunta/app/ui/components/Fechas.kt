@@ -11,6 +11,7 @@ import java.util.Locale
 private val LOCALE_PE = Locale.forLanguageTag("es-PE")
 private val FORMATO_DIA = DateTimeFormatter.ofPattern("EEEE, d 'de' MMMM", LOCALE_PE)
 private val FORMATO_DIA_ANIO = DateTimeFormatter.ofPattern("EEEE, d 'de' MMMM 'de' yyyy", LOCALE_PE)
+private val FORMATO_MES = DateTimeFormatter.ofPattern("MMM", LOCALE_PE)
 private val FORMATO_CORTO = DateTimeFormatter.ofPattern("d MMM", LOCALE_PE)
 
 /** "Hoy", "Ayer" o "lunes, 24 de noviembre"; agrega el año si no es el actual. */
@@ -26,6 +27,9 @@ fun textoDia(fecha: LocalDate, hoy: LocalDate = LocalDate.now()): String = when 
 fun Int.aHoraTexto(): String = String.format(Locale.US, "%02d:%02d", this / 60, this % 60)
 
 fun LocalDate.textoCorto(): String = format(FORMATO_CORTO)
+
+/** Mes abreviado: "nov.". */
+fun LocalDate.textoMes(): String = format(FORMATO_MES)
 
 /** Los selectores de fecha de Material trabajan con milisegundos en UTC. */
 fun LocalDate.aMilisUtc(): Long = atStartOfDay(ZoneOffset.UTC).toInstant().toEpochMilli()

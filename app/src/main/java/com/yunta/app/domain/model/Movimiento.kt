@@ -19,4 +19,7 @@ data class Movimiento(
     val medioPago: MedioPago,
     val nota: String = "",
     val origen: OrigenMovimiento = OrigenMovimiento.MANUAL,
+    /** Solo los gastos guardados con ubicación las tienen; ambas van juntas o ninguna. */
+    val latitud: Double? = null,
+    val longitud: Double? = null,
 )

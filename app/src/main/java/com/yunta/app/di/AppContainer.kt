@@ -12,7 +12,11 @@ import com.yunta.app.data.repository.MovimientoRepository
 import com.yunta.app.data.repository.MovimientoRepositoryRoom
 import com.yunta.app.data.repository.RachaRepository
 import com.yunta.app.data.repository.RachaRepositoryRoom
+import com.yunta.app.data.repository.ResumenRepository
+import com.yunta.app.data.repository.ResumenRepositoryRoom
 import com.yunta.app.trabajo.ProgramadorTareas
+import com.yunta.app.ubicacion.ProveedorUbicacion
+import com.yunta.app.ubicacion.ProveedorUbicacionFused
 
 /** Crea una sola vez los objetos que comparten las pantallas. */
 class AppContainer(context: Context) {
@@ -25,4 +29,6 @@ class AppContainer(context: Context) {
     val ajustesRepository: AjustesRepository = AjustesRepositoryRoom(database.ajustesDao())
     val rachaRepository: RachaRepository = RachaRepositoryRoom(database.movimientoDao(), database.diaSinGastoDao())
     val gastoRecurrenteRepository: GastoRecurrenteRepository = GastoRecurrenteRepositoryRoom(database)
+    val resumenRepository: ResumenRepository = ResumenRepositoryRoom(database.resumenDao())
+    val proveedorUbicacion: ProveedorUbicacion = ProveedorUbicacionFused(context)
 }
