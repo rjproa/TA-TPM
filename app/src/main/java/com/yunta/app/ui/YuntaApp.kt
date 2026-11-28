@@ -1,5 +1,6 @@
 package com.yunta.app.ui
 
+import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
@@ -125,7 +126,8 @@ fun YuntaApp() {
                 mostrarMensaje(mensaje)
             },
             onMensaje = mostrarMensaje,
-            modifier = Modifier.padding(paddingInterno),
+            // Así las pantallas con teclado (el chat) no suman la altura de la barra inferior al imePadding.
+            modifier = Modifier.padding(paddingInterno).consumeWindowInsets(paddingInterno),
         )
     }
 }

@@ -1,3 +1,5 @@
+import java.util.Properties
+
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
@@ -18,6 +20,14 @@ val ramaCompilacion = providers.environmentVariable("BUILD_RAMA").getOrElse("loc
 val commitCompilacion = providers.environmentVariable("BUILD_COMMIT").getOrElse("local")
 val archivoClaveRelease = providers.environmentVariable("KEYSTORE_FILE").orNull
 
+// La clave de Gemini vive solo en local.properties (que no se sube). Sin ella la app compila igual
+// y el asesor responde con sus propios cálculos.
+val claveGemini = rootProject.file("local.properties")
+    .takeIf { it.exists() }
+    ?.let { archivo -> Properties().apply { archivo.inputStream().use { load(it) } } }
+    ?.getProperty("GEMINI_API_KEY")
+    .orEmpty()
+
 android {
     namespace = "com.yunta.app"
     compileSdk {
@@ -33,6 +43,7 @@ android {
 
         buildConfigField("String", "BUILD_RAMA", "\"$ramaCompilacion\"")
         buildConfigField("String", "BUILD_COMMIT", "\"$commitCompilacion\"")
+        buildConfigField("String", "GEMINI_API_KEY", "\"$claveGemini\"")
     }
 
     signingConfigs {
@@ -115,6 +126,9 @@ dependencies {
     implementation(libs.vico.compose.m3)
     implementation(libs.osmdroid.android)
     implementation(libs.play.services.location)
+    implementation(libs.retrofit)
+    implementation(libs.retrofit.converter.gson)
+    implementation(libs.okhttp)
     testImplementation(libs.junit)
     debugImplementation(libs.androidx.compose.ui.tooling)
 }

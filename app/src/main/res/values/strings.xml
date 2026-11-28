@@ -130,7 +130,23 @@
         <item quantity="other">y %1$d más</item>
     </plurals>
 
-    <string name="asesor_descripcion">Aquí podrás conversar con Yunta y preguntarle antes de comprar.</string>
+    <string name="asesor_saludo">Hola, soy Yunta. Pregúntame cuánto te queda o cuéntame un gasto y lo anoto.</string>
+    <string name="asesor_sugerencia_saldo">¿Cuánto me queda este mes?</string>
+    <string name="asesor_sugerencia_compra">¿Puedo comprarme un polo de 60 soles?</string>
+    <string name="asesor_sugerencia_gasto">Gasté 30 en comida</string>
+    <string name="asesor_campo_mensaje">Escribe un mensaje</string>
+    <string name="asesor_enviar">Enviar</string>
+    <string name="asesor_escribiendo">Yunta está escribiendo…</string>
+    <string name="asesor_sin_ia">Sin conexión con Yunta</string>
+    <string name="asesor_borrar">Borrar historial</string>
+    <string name="asesor_borrar_titulo">¿Borrar la conversación?</string>
+    <string name="asesor_borrar_mensaje">Se borrarán todos los mensajes con Yunta. Los gastos que ya registraste no cambian.</string>
+    <string name="asesor_borrar_confirmar">Borrar</string>
+    <string name="asesor_gasto_entendido">Entendí un gasto. Revísalo y confírmalo antes de guardarlo.</string>
+    <string name="asesor_gasto_guardado">Listo, anoté %1$s en %2$s.</string>
+    <string name="asesor_gasto_cancelado">Está bien, no guardé nada.</string>
+    <string name="asesor_tarjeta_titulo">Gasto detectado</string>
+    <string name="asesor_tarjeta_elegir_categoria">Elige una categoría para poder guardarlo</string>
     <string name="ajustes_version">Versión %1$s (%2$d)</string>
     <string name="ajustes_compilacion">Compilación: %1$s · %2$s</string>
     <string name="ajustes_descripcion">Aquí configurarás la voz y tu cuenta.</string>
@@ -223,4 +239,5 @@
         <item quantity="other">Se registraron %1$d gastos fijos</item>
     </plurals>
     <string name="movimiento_gasto_fijo">Gasto fijo</string>
+    <string name="movimiento_desde_chat">Desde el chat</string>
 </resources>

@@ -13,9 +13,9 @@ El plan incluye todo el alcance acordado y no está atado a fechas. Cada fase te
 | 2 | Presupuesto | Saber cuánto le queda en necesidades, gustos y ahorro, y recibir alertas | Ninguna |
 | 3 | Hábitos | Mantener una racha, recibir un recordatorio diario y automatizar gastos fijos | Ninguna |
 | 4 | Dashboard y mapa | Ver gráficos de sus gastos por categoría y en el tiempo, y un mapa de dónde gastó | Ninguna |
-| 5 | Asesor Yunta | Chatear con Yunta por texto y registrar gastos desde el chat | Groq, Google AI Studio, OpenRouter |
-| 6 | Voz | Dictar gastos, preguntar hablando y escuchar la respuesta | Ninguna |
-| 7 | Cuenta y respaldo | Iniciar sesión y recuperar sus datos en otro teléfono | Firebase |
+| 5 | Asesor Yunta | Chatear con Yunta por texto y registrar gastos desde el chat | Google AI Studio (Gemini) |
+| 6 | Voz | Hablarle a Yunta en el chat (preguntas y gastos) y escuchar la respuesta | Ninguna |
+| 7 | Cuenta y respaldo | Iniciar sesión, respaldar sus datos y restaurarlos en otro teléfono | Firebase |
 | 8 | Ranking entre amigos | Agregar amigos y comparar rachas | Ninguna |
 | 9 | Cierre | Instalar la versión final; informe y anexos completos | Ninguna |
 
@@ -30,7 +30,7 @@ Para la entrega del 15 de octubre, el avance de la app es la fase 0.
 | Datos locales | Room. Es la fuente principal; la app funciona sin internet |
 | Nube | Firebase Authentication y Cloud Firestore, plan gratuito Spark |
 | Red | Retrofit con conversor Gson y Coroutines |
-| IA | Selector propio que prueba Groq, luego Gemini, luego OpenRouter, y si todos fallan responde sin IA |
+| IA | Gemini (Google AI Studio) por Retrofit; si falla o no hay internet, la app responde sin IA con sus propios cálculos |
 | Voz | Reconocimiento y síntesis de voz incluidos en Android |
 | Gráficos | Vico |
 | Mapa | OpenStreetMap con osmdroid; la ubicación se obtiene con el proveedor de Google Play Services. Ninguno pide clave ni tarjeta (Google Maps exige registrar una cuenta de facturación) |
@@ -40,7 +40,7 @@ Para la entrega del 15 de octubre, el avance de la app es la fase 0.
 | Entorno | Android Studio 2026.1.4, JDK 21 |
 | Costo | Cero. Ningún servicio requiere tarjeta |
 
-Versiones en uso desde la fase 0: plugin de Gradle 9.4.0, Gradle 9.6.0, Kotlin 2.2.10, Compose BOM 2026.09.00, Navigation 2.10.2 y Lifecycle 2.11.0. Desde la fase 1: Room 2.8.5 y KSP 2.3.14. Desde la fase 3: WorkManager 2.12.0. Desde la fase 4: Vico 3.2.3, osmdroid 6.1.20 y play-services-location 21.4.0. La de Retrofit se fija en la fase que la incorpora. Todas quedan anotadas en `gradle/libs.versions.toml`.
+Versiones en uso desde la fase 0: plugin de Gradle 9.4.0, Gradle 9.6.0, Kotlin 2.2.10, Compose BOM 2026.09.00, Navigation 2.10.2 y Lifecycle 2.11.0. Desde la fase 1: Room 2.8.5 y KSP 2.3.14. Desde la fase 3: WorkManager 2.12.0. Desde la fase 4: Vico 3.2.3, osmdroid 6.1.20 y play-services-location 21.4.0. Desde la fase 5: Retrofit 3.0.0 con conversor Gson y OkHttp 4.12.0. Todas quedan anotadas en `gradle/libs.versions.toml`.
 
 ## Convenciones
 
@@ -280,38 +280,33 @@ En Firestore (fase 7) cada usuario tiene sus datos bajo `usuarios/{uid}/...` con
 **Requerimientos:** RF15, RF16, RF17, RF19.
 
 **Qué haremos**
-- Conectar los tres proveedores de IA con Retrofit.
-- Construir el selector: prueba los proveedores en orden, salta al siguiente ante límite alcanzado o error, y marca al agotado hasta el día siguiente.
+- Conectar Gemini con Retrofit (API REST `generateContent` de Google AI Studio).
 - Armar el contexto financiero con cálculos de la app (disponible por grupo, gastado por categoría, días restantes).
 - Definir la personalidad de Yunta: trato de tú, directo y con humor.
 - Interpretar frases como "gasté 30 soles en comida" y mostrar una tarjeta de confirmación antes de guardar.
 - Guardar el historial del chat en el teléfono y permitir borrarlo.
-- Respuesta de respaldo sin IA cuando todos los proveedores fallan.
+- Respuesta de respaldo sin IA cuando Gemini falla o no hay internet.
 
 **Archivos que se crean**
-- `data/remote/ia/ChatCompletionsApi.kt` (Groq y OpenRouter comparten formato), `data/remote/ia/GeminiApi.kt`.
-- `data/remote/ia/dto/ChatCompletionsDto.kt`, `data/remote/ia/dto/GeminiDto.kt`.
-- `data/remote/ia/ProveedorIA.kt`, `ProveedorGroq.kt`, `ProveedorGemini.kt`, `ProveedorOpenRouter.kt`.
-- `data/remote/ia/SelectorIA.kt`, `data/remote/ia/EstadoProveedores.kt`, `data/remote/ia/ClienteRetrofit.kt`.
+- `data/remote/ia/GeminiApi.kt`, `data/remote/ia/dto/GeminiDto.kt`, `data/remote/ia/ClienteRetrofit.kt`.
+- `data/remote/ia/ProveedorIA.kt` (interfaz) y `data/remote/ia/ProveedorGemini.kt`.
 - `domain/asesor/ContextoFinanciero.kt`, `domain/asesor/ConstructorContexto.kt`, `domain/asesor/PersonalidadYunta.kt`.
-- `domain/asesor/InterpreteMensaje.kt`, `domain/asesor/model/Intencion.kt`, `domain/asesor/RespuestaSinIA.kt`.
+- `domain/asesor/InterpreteMensaje.kt`, `domain/asesor/RespuestaSinIA.kt`, `domain/asesor/TextoMensaje.kt` y `domain/asesor/HistorialConversacion.kt`.
+- `domain/asesor/model/Intencion.kt`, `domain/asesor/model/MensajeChat.kt` y `domain/asesor/model/TurnoConversacion.kt`.
 - `data/local/entity/MensajeChatEntity.kt`, `data/local/dao/MensajeChatDao.kt`, `data/repository/AsesorRepository.kt`.
-- `ui/asesor/AsesorViewModel.kt`, `ui/asesor/BurbujaMensaje.kt`, `ui/asesor/TarjetaConfirmacionGasto.kt`.
-- `app/src/test/java/com/yunta/app/data/remote/ia/SelectorIATest.kt`.
-- Cambios: permiso de internet en `AndroidManifest.xml`; lectura de claves en `app/build.gradle.kts`.
+- `ui/asesor/AsesorViewModel.kt`, `ui/asesor/BurbujaMensaje.kt`, `ui/asesor/TarjetaConfirmacionGasto.kt`; `ui/asesor/AsesorScreen.kt` se reescribe.
+- Pruebas unitarias del intérprete de mensajes, de la respuesta sin IA, del contexto y del historial.
+- Cambios: lectura de la clave en `app/build.gradle.kts` (`BuildConfig.GEMINI_API_KEY`), Retrofit en `libs.versions.toml`, base de datos versión 5 con la tabla `mensajes_chat` y registro del asesor en `AppContainer`.
 
 **Qué necesitas tener**
-- Cuenta en Groq y una clave de API (console.groq.com).
-- Clave de API de Gemini desde Google AI Studio (aistudio.google.com), con tu cuenta de Google.
-- Cuenta en OpenRouter y una clave de API (openrouter.ai).
-- Las tres claves en `local.properties` como `GROQ_API_KEY`, `GEMINI_API_KEY` y `OPENROUTER_API_KEY`.
-- Ninguna de las tres pide tarjeta. Los límites gratuitos cambian; se revisan en cada consola antes de la exposición.
+- Clave de API de Gemini creada en Google AI Studio (aistudio.google.com) con la cuenta de Google. No pide tarjeta. (Se eligió Gemini porque el registro en Groq quedó bloqueado.)
+- La clave en `local.properties` como `GEMINI_API_KEY`.
+- El límite gratuito cambia; se revisa en la consola antes de la exposición.
 
 **Terminado cuando**
 - "¿Puedo comprarme un polo de 60 soles?" recibe una respuesta coherente con el disponible en gustos.
 - "Gasté 30 soles en comida" muestra la confirmación y, al aceptar, el movimiento aparece en el historial.
-- Con la clave del primer proveedor inválida, la respuesta llega desde el segundo.
-- Sin internet, la app responde con el cálculo sin redacción y no se cierra.
+- Con la clave inválida o sin internet, la app responde con el cálculo sin redacción y no se cierra.
 - El historial del chat persiste y se puede borrar.
 
 **Informe:** sección 6, APIs y servicios; requerimientos no funcionales de privacidad.
@@ -325,17 +320,15 @@ En Firestore (fase 7) cada usuario tiene sus datos bajo `usuarios/{uid}/...` con
 **Requerimientos:** RF14, RF18, y la parte de voz de RF16.
 
 **Qué haremos**
-- Botón de micrófono en la pantalla de inicio para dictar un gasto rápido.
-- Botón de micrófono en el chat para preguntar hablando.
+- Botón de micrófono en el chat. Sirve para preguntar y también para dictar gastos ("hoy gasté 30 soles en comida"), porque el chat ya sabe registrarlos con confirmación.
 - Mostrar el texto reconocido antes de enviarlo.
 - Leer en voz alta las respuestas de Yunta, con opción de silenciar.
 - Manejar el permiso de micrófono y los casos de error (sin permiso, no se entendió, sin servicio de voz).
 
 **Archivos que se crean**
-- `voz/ReconocedorVoz.kt`, `voz/LectorVoz.kt`, `voz/EstadoVoz.kt`.
-- `ui/voz/BotonMicrofono.kt`, `ui/voz/DictadoGastoSheet.kt`, `ui/voz/DictadoViewModel.kt`.
-- `ui/components/SolicitudPermiso.kt`.
-- Cambios: permiso de micrófono en `AndroidManifest.xml`; `AsesorScreen.kt` y `InicioScreen.kt` incorporan el micrófono.
+- `voz/ReconocedorVoz.kt`, `voz/LectorVoz.kt`.
+- `ui/voz/BotonMicrofono.kt`.
+- Cambios: permiso de micrófono en `AndroidManifest.xml`; `AsesorScreen.kt` y `AsesorViewModel.kt` incorporan el micrófono y la lectura.
 
 **Qué necesitas tener**
 - Teléfono físico con la app de Google y el idioma español instalado para voz. El micrófono del emulador no es fiable.
@@ -360,8 +353,9 @@ En Firestore (fase 7) cada usuario tiene sus datos bajo `usuarios/{uid}/...` con
 **Qué haremos**
 - Registro, inicio de sesión, recuperación de contraseña y cierre de sesión con correo.
 - La app exige sesión para entrar; los datos existentes se asocian a la cuenta.
-- Respaldo: cada cambio local se sube a Firestore cuando hay conexión.
-- Restauración: al iniciar sesión en un teléfono sin datos, se descargan los de la nube.
+- Respaldo manual: el botón "Respaldar ahora" de Ajustes sube a Firestore los movimientos, categorías, ajustes, gastos fijos y días sin gasto.
+- Restauración: el botón "Restaurar" descarga el último respaldo; al iniciar sesión en un teléfono sin datos, la app lo ofrece.
+- Ajustes muestra en vivo la fecha del último respaldo, leída de Firestore.
 - Reglas de seguridad para que cada usuario solo lea y escriba lo suyo.
 
 **Archivos que se crean**
@@ -369,9 +363,8 @@ En Firestore (fase 7) cada usuario tiene sus datos bajo `usuarios/{uid}/...` con
 - `firestore.rules` en la raíz.
 - `data/remote/firebase/AuthDataSource.kt`, `data/remote/firebase/FirestoreDataSource.kt`, `data/remote/firebase/Mapeadores.kt`.
 - `data/repository/AuthRepository.kt`, `data/repository/RespaldoRepository.kt`.
-- `trabajo/RespaldoWorker.kt`.
 - `ui/cuenta/LoginScreen.kt`, `ui/cuenta/RegistroScreen.kt`, `ui/cuenta/RecuperarScreen.kt`, `ui/cuenta/CuentaViewModel.kt`.
-- Cambios: plugin de Google Services en los archivos Gradle; columna de estado de sincronización en las entidades, con migración de la base de datos; `YuntaNavHost.kt` separa el flujo con y sin sesión.
+- Cambios: plugin de Google Services en los archivos Gradle; `YuntaNavHost.kt` separa el flujo con y sin sesión; `AjustesScreen.kt` agrega la sección de respaldo. La base de datos local no cambia.
 
 **Qué necesitas tener**
 - Proyecto en Firebase (console.firebase.google.com) con tu cuenta de Google, en plan Spark.
@@ -383,8 +376,9 @@ En Firestore (fase 7) cada usuario tiene sus datos bajo `usuarios/{uid}/...` con
 **Terminado cuando**
 - Se puede crear una cuenta, cerrar sesión y volver a entrar.
 - El correo de recuperación de contraseña llega.
-- Tras instalar la app en un segundo teléfono e iniciar sesión, aparecen los mismos movimientos, categorías y ajustes.
-- Un movimiento creado sin internet se sube solo al recuperar la conexión.
+- Tras respaldar, instalar la app en un segundo teléfono (o borrar sus datos) e iniciar sesión, "Restaurar" trae los mismos movimientos, categorías y ajustes.
+- La fecha del último respaldo cambia en pantalla apenas termina el respaldo.
+- Sin internet, "Respaldar ahora" muestra un error claro y la app sigue funcionando.
 - Con las reglas publicadas, una cuenta no puede leer los datos de otra.
 
 **Informe:** sección 6, base de datos y servicios; requerimientos no funcionales de seguridad.
@@ -442,7 +436,7 @@ En Firestore (fase 7) cada usuario tiene sus datos bajo `usuarios/{uid}/...` con
 
 **Qué necesitas tener**
 - Al menos dos teléfonos con versiones distintas de Android para las pruebas en dispositivos.
-- Revisar en las consolas de Groq, Google AI Studio, OpenRouter y Firebase que las cuotas gratuitas estén disponibles el día de la exposición.
+- Revisar en las consolas de Google AI Studio y Firebase que las cuotas gratuitas estén disponibles el día de la exposición.
 
 **Terminado cuando**
 - Todas las pruebas del plan tienen resultado registrado.
@@ -458,9 +452,7 @@ En Firestore (fase 7) cada usuario tiene sus datos bajo `usuarios/{uid}/...` con
 | Servicio | Para qué | Cuándo | Costo |
 |---|---|---|---|
 | GitHub | Repositorio, colaboración e instaladores | Fase 0 | Gratis |
-| Groq | Proveedor principal de IA | Fase 5 | Gratis, sin tarjeta |
-| Google AI Studio | Gemini, segundo proveedor de IA | Fase 5 | Gratis, sin tarjeta |
-| OpenRouter | Tercer proveedor de IA | Fase 5 | Gratis, sin tarjeta |
+| Google AI Studio (Gemini) | Proveedor de IA del asesor | Fase 5 | Gratis, sin tarjeta |
 | Firebase | Inicio de sesión y respaldo en la nube | Fase 7 | Gratis, plan Spark |
 
 ## Requerimientos funcionales
@@ -498,3 +490,6 @@ En Firestore (fase 7) cada usuario tiene sus datos bajo `usuarios/{uid}/...` con
 - Varias monedas, metas de ahorro y conexión con bancos.
 - Fotos de comprobantes: el almacenamiento de archivos de Firebase ya no es gratuito.
 - Publicación en Play Store.
+- Más de un proveedor de IA con cambio automático entre ellos.
+- Sincronización automática con la nube en cada cambio; el respaldo es manual.
+- Pantalla aparte para dictar gastos desde Inicio; el dictado se hace en el chat.

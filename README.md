@@ -2,7 +2,7 @@
 
 App Android de control de gastos personales con un asesor al que se le habla o escribe.
 
-El plan de construcción está en [PLAN-DE-FASES.md](PLAN-DE-FASES.md). Estado actual: fases 0, 1, 2, 3 y 4 terminadas.
+El plan de construcción está en [PLAN-DE-FASES.md](PLAN-DE-FASES.md). Estado actual: fases 0 a 5 terminadas.
 
 ## Descargar la app
 
@@ -44,6 +44,16 @@ Abre la carpeta en Android Studio y pulsa Run, o desde la terminal:
 ./gradlew installDebug        # compila e instala "Yunta Dev" en el dispositivo conectado
 ./gradlew testDebugUnitTest   # ejecuta las pruebas unitarias
 ```
+
+## Clave de Gemini
+
+El asesor usa Gemini (Google AI Studio). La clave se crea en aistudio.google.com y se guarda en el archivo `local.properties` de la raíz del proyecto, que no se sube al repositorio:
+
+```
+GEMINI_API_KEY=tu_clave_aqui
+```
+
+Sin la clave la app compila y funciona igual: el asesor responde con sus propios cálculos y avisa que no pudo consultar a Yunta. Después de cambiar la clave hay que volver a compilar.
 
 ## Estructura
 

@@ -26,7 +26,11 @@ fun ItemMovimiento(
     val detalle = listOf(
         if (mostrarFecha) movimiento.fecha.textoCorto() else "",
         stringResource(movimiento.medioPago.etiqueta()),
-        if (movimiento.origen == OrigenMovimiento.RECURRENTE) stringResource(R.string.movimiento_gasto_fijo) else "",
+        when (movimiento.origen) {
+            OrigenMovimiento.RECURRENTE -> stringResource(R.string.movimiento_gasto_fijo)
+            OrigenMovimiento.CHAT -> stringResource(R.string.movimiento_desde_chat)
+            else -> ""
+        },
         movimiento.nota,
     ).filter { it.isNotBlank() }.joinToString(" · ")
 
