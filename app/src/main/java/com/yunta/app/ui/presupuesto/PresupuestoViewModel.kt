@@ -121,7 +121,11 @@ class PresupuestoViewModel(private val repositorio: AjustesRepository) : ViewMod
             val actuales = repositorio.ajustes.first()
             repositorio.guardar(
                 actuales?.let {
-                    ajustes.copy(horaRecordatorio = it.horaRecordatorio, recordatorioActivo = it.recordatorioActivo)
+                    ajustes.copy(
+                        horaRecordatorio = it.horaRecordatorio,
+                        recordatorioActivo = it.recordatorioActivo,
+                        vozActivada = it.vozActivada,
+                    )
                 } ?: ajustes,
             )
             _uiState.update { it.copy(resultado = R.string.presupuesto_guardado) }

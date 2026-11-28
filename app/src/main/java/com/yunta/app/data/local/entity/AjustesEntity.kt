@@ -20,6 +20,7 @@ data class AjustesEntity(
     @ColumnInfo(name = "pct_ahorro") val pctAhorro: Int,
     @ColumnInfo(name = "hora_recordatorio", defaultValue = "1260") val horaRecordatorio: Int = HORA_RECORDATORIO_DEFECTO,
     @ColumnInfo(name = "recordatorio_activo", defaultValue = "1") val recordatorioActivo: Boolean = true,
+    @ColumnInfo(name = "voz_activada", defaultValue = "1") val vozActivada: Boolean = true,
 )
 
 fun AjustesEntity.aDominio() = Ajustes(
@@ -28,6 +29,7 @@ fun AjustesEntity.aDominio() = Ajustes(
     porcentajes = Porcentajes(pctNecesidades, pctGustos, pctAhorro),
     horaRecordatorio = horaRecordatorio,
     recordatorioActivo = recordatorioActivo,
+    vozActivada = vozActivada,
 )
 
 fun Ajustes.aEntidad() = AjustesEntity(
@@ -38,4 +40,5 @@ fun Ajustes.aEntidad() = AjustesEntity(
     pctAhorro = porcentajes.ahorro,
     horaRecordatorio = horaRecordatorio,
     recordatorioActivo = recordatorioActivo,
+    vozActivada = vozActivada,
 )

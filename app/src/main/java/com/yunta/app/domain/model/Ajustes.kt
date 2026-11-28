@@ -16,4 +16,6 @@ data class Ajustes(
     /** Minutos desde la medianoche. */
     val horaRecordatorio: Int = HORA_RECORDATORIO_DEFECTO,
     val recordatorioActivo: Boolean = true,
+    /** Si Yunta lee sus respuestas en voz alta en el chat. */
+    val vozActivada: Boolean = true,
 )
