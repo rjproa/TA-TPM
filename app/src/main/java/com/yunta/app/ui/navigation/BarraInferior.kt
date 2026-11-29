@@ -6,6 +6,7 @@ import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextOverflow
 
 @Composable
 fun BarraInferior(
@@ -18,7 +19,9 @@ fun BarraInferior(
                 selected = destino == destinoActual,
                 onClick = { onDestinoSeleccionado(destino) },
                 icon = { Icon(destino.icono, contentDescription = null) },
-                label = { Text(stringResource(destino.titulo)) },
+                label = {
+                    Text(stringResource(destino.titulo), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                },
             )
         }
     }

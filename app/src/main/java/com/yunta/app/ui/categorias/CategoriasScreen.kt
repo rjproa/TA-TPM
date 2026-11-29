@@ -10,6 +10,7 @@ import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.Category
 import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.ListItem
@@ -28,6 +29,8 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.yunta.app.R
 import com.yunta.app.domain.model.Categoria
+import com.yunta.app.ui.components.EstadoVacio
+import com.yunta.app.ui.components.descripcionAccesible
 import com.yunta.app.ui.components.etiqueta
 
 @Composable
@@ -55,17 +58,28 @@ fun CategoriasScreen(
                     modifier = Modifier.padding(16.dp),
                 )
             }
+            if (uiState.gastos.isEmpty() && uiState.ingresos.isEmpty()) {
+                item {
+                    EstadoVacio(
+                        icono = Icons.Filled.Category,
+                        titulo = stringResource(R.string.categorias_vacio_titulo),
+                        mensaje = stringResource(R.string.categorias_vacio),
+                    )
+                }
+            }
             seccion(R.string.categorias_gastos, uiState.gastos, viewModel)
             seccion(R.string.categorias_ingresos, uiState.ingresos, viewModel)
         }
 
+        val descripcionNueva = stringResource(R.string.categorias_nueva)
         ExtendedFloatingActionButton(
             onClick = viewModel::nueva,
             icon = { Icon(Icons.Filled.Add, contentDescription = null) },
-            text = { Text(stringResource(R.string.categorias_nueva)) },
+            text = { Text(descripcionNueva) },
             modifier = Modifier
                 .align(Alignment.BottomEnd)
-                .padding(16.dp),
+                .padding(16.dp)
+                .descripcionAccesible(descripcionNueva),
         )
     }
 

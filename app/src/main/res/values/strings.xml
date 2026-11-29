@@ -58,6 +58,12 @@
     <string name="historial_mes_anterior">Mes anterior</string>
     <string name="historial_rango">Elegir fechas…</string>
     <string name="historial_rango_titulo">Elige el rango de fechas</string>
+    <string name="historial_vacio_titulo">Sin movimientos</string>
+    <string name="recurrentes_vacio_titulo">Sin gastos fijos</string>
+    <string name="categorias_vacio_titulo">Sin categorías</string>
+    <string name="categorias_vacio">Crea una categoría con el botón «Nueva categoría» para clasificar tus movimientos.</string>
+    <string name="moneda_prefijo">"S/ "</string>
+    <string name="porcentaje_sufijo">%</string>
     <string name="historial_vacio">Aún no registras movimientos. Toca «Registrar» en Inicio para empezar.</string>
     <string name="historial_vacio_filtros">No hay movimientos con estos filtros.</string>
     <plurals name="historial_resumen">
@@ -190,7 +196,7 @@
     <string name="inicio_gastado">Gastado %1$s</string>
     <string name="inicio_periodo">%1$s – %2$s</string>
     <plurals name="inicio_quedan_dias">
-        <item quantity="one">quedan %1$d día</item>
+        <item quantity="one">queda %1$d día</item>
         <item quantity="many">quedan %1$d días</item>
         <item quantity="other">quedan %1$d días</item>
     </plurals>

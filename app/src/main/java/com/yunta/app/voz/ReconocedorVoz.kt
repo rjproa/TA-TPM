@@ -2,6 +2,8 @@ package com.yunta.app.voz
 
 import android.content.Context
 import android.content.Intent
+import android.net.ConnectivityManager
+import android.net.NetworkCapabilities
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
@@ -21,15 +23,37 @@ sealed interface EstadoReconocimiento {
     data class Error(val tipo: TipoErrorVoz) : EstadoReconocimiento
 }
 
-/** Traduce un código de error de [SpeechRecognizer] al tipo que entiende la app. */
-fun tipoErrorDeReconocimiento(codigo: Int): TipoErrorVoz = when (codigo) {
+/**
+ * Traduce un código de error de [SpeechRecognizer] al tipo que entiende la app. Sin red validada,
+ * los errores genéricos o de servicio se tratan como falta de conexión: algunos motores no devuelven
+ * un código de red cuando el teléfono está sin internet.
+ */
+fun tipoErrorDeReconocimiento(codigo: Int, hayRed: Boolean = true): TipoErrorVoz =
+    ajustarPorRed(tipoPorCodigo(codigo), hayRed)
+
+private fun tipoPorCodigo(codigo: Int): TipoErrorVoz = when (codigo) {
     SpeechRecognizer.ERROR_NO_MATCH,
     SpeechRecognizer.ERROR_SPEECH_TIMEOUT -> TipoErrorVoz.NoEntendido
     SpeechRecognizer.ERROR_NETWORK,
     SpeechRecognizer.ERROR_NETWORK_TIMEOUT,
-    SpeechRecognizer.ERROR_SERVER -> TipoErrorVoz.SinConexion
+    SpeechRecognizer.ERROR_SERVER,
+    SpeechRecognizer.ERROR_SERVER_DISCONNECTED -> TipoErrorVoz.SinConexion
     SpeechRecognizer.ERROR_INSUFFICIENT_PERMISSIONS -> TipoErrorVoz.SinPermiso
     else -> TipoErrorVoz.Otro
+}
+
+fun ajustarPorRed(tipo: TipoErrorVoz, hayRed: Boolean): TipoErrorVoz =
+    if (!hayRed && (tipo == TipoErrorVoz.Otro || tipo == TipoErrorVoz.SinServicio)) {
+        TipoErrorVoz.SinConexion
+    } else {
+        tipo
+    }
+
+private fun hayRedValidada(contexto: Context): Boolean {
+    val administrador = contexto.getSystemService(ConnectivityManager::class.java) ?: return false
+    val capacidades = administrador.getNetworkCapabilities(administrador.activeNetwork) ?: return false
+    return capacidades.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET) &&
+        capacidades.hasCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED)
 }
 
 /** Agrega lo dictado al texto que el usuario ya había escrito. */
@@ -54,7 +78,10 @@ fun estadoTrasError(tipo: TipoErrorVoz, detenidoPorUsuario: Boolean): EstadoReco
     }
 
 /** Envoltorio de [SpeechRecognizer]. Debe crearse y usarse en el hilo principal. */
-class ReconocedorVoz(private val contexto: Context) {
+class ReconocedorVoz(
+    private val contexto: Context,
+    private val hayRed: () -> Boolean = { hayRedValidada(contexto) },
+) {
 
     private val _estado = MutableStateFlow<EstadoReconocimiento>(EstadoReconocimiento.Inactivo)
     val estado: StateFlow<EstadoReconocimiento> = _estado.asStateFlow()
@@ -113,13 +140,13 @@ class ReconocedorVoz(private val contexto: Context) {
             if (!sesionActiva) return
             sesionActiva = false
             cancelarTemporizadores()
-            _estado.value = estadoTrasError(tipoErrorDeReconocimiento(error), detenidoPorUsuario)
+            _estado.value = estadoTrasError(tipoErrorDeReconocimiento(error, hayRed()), detenidoPorUsuario)
         }
     }
 
     fun iniciar() {
         if (!SpeechRecognizer.isRecognitionAvailable(contexto)) {
-            _estado.value = EstadoReconocimiento.Error(TipoErrorVoz.SinServicio)
+            _estado.value = EstadoReconocimiento.Error(ajustarPorRed(TipoErrorVoz.SinServicio, hayRed()))
             return
         }
         val motor = reconocedor ?: SpeechRecognizer.createSpeechRecognizer(contexto).also {

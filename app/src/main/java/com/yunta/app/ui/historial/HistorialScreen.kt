@@ -16,6 +16,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowDropDown
 import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.History
 import androidx.compose.material3.AssistChip
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DatePickerDialog
@@ -39,7 +40,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -48,6 +48,7 @@ import com.yunta.app.domain.PeriodoRapido
 import com.yunta.app.domain.aSoles
 import com.yunta.app.domain.model.FiltrosHistorial
 import com.yunta.app.domain.model.MedioPago
+import com.yunta.app.ui.components.EstadoVacio
 import com.yunta.app.ui.components.ItemMovimiento
 import com.yunta.app.ui.components.aFechaUtc
 import com.yunta.app.ui.components.etiqueta
@@ -71,15 +72,12 @@ fun HistorialScreen(
             uiState.cargando -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                 CircularProgressIndicator()
             }
-            uiState.dias.isEmpty() -> Text(
-                stringResource(
+            uiState.dias.isEmpty() -> EstadoVacio(
+                icono = Icons.Filled.History,
+                titulo = stringResource(R.string.historial_vacio_titulo),
+                mensaje = stringResource(
                     if (uiState.filtros.activos) R.string.historial_vacio_filtros else R.string.historial_vacio
                 ),
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                textAlign = TextAlign.Center,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(32.dp),
             )
             else -> LazyColumn(Modifier.fillMaxSize()) {
                 item {

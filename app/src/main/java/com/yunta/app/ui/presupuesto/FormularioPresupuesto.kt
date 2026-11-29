@@ -103,7 +103,7 @@ private fun CampoPorcentaje(
         value = valor,
         onValueChange = onValorCambiado,
         label = { Text(stringResource(etiqueta), maxLines = 1) },
-        suffix = { Text("%") },
+        suffix = { Text(stringResource(R.string.porcentaje_sufijo)) },
         singleLine = true,
         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number, imeAction = ImeAction.Next),
         modifier = modifier,

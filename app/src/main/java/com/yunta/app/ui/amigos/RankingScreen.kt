@@ -50,6 +50,7 @@ import com.yunta.app.domain.LARGO_MAXIMO_NOMBRE_PERFIL
 import com.yunta.app.domain.PuestoRanking
 import com.yunta.app.ui.components.DialogoConfirmacion
 import com.yunta.app.ui.components.EstadoVacio
+import com.yunta.app.ui.components.descripcionAccesible
 
 @Composable
 fun RankingScreen(
@@ -67,6 +68,7 @@ fun RankingScreen(
     LaunchedEffect(viewModel) { viewModel.mensajes.collect(onMensaje) }
 
     val perfil = estado.perfil
+    val descripcionAgregar = stringResource(R.string.ranking_agregar)
     Box(modifier.fillMaxSize()) {
         when {
             estado.cargando -> CircularProgressIndicator(Modifier.align(Alignment.Center))
@@ -109,8 +111,11 @@ fun RankingScreen(
                 ExtendedFloatingActionButton(
                     onClick = { agregando = true },
                     icon = { Icon(Icons.Filled.PersonAdd, contentDescription = null) },
-                    text = { Text(stringResource(R.string.ranking_agregar)) },
-                    modifier = Modifier.align(Alignment.BottomEnd).padding(16.dp),
+                    text = { Text(descripcionAgregar) },
+                    modifier = Modifier
+                        .align(Alignment.BottomEnd)
+                        .padding(16.dp)
+                        .descripcionAccesible(descripcionAgregar),
                 )
             }
         }

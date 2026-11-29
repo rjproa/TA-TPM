@@ -28,6 +28,7 @@ import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import com.yunta.app.R
+import com.yunta.app.ui.components.descripcionAccesible
 import com.yunta.app.ui.navigation.BarraInferior
 import com.yunta.app.ui.navigation.DestinoPrincipal
 import com.yunta.app.ui.navigation.Rutas
@@ -120,10 +121,12 @@ fun YuntaApp() {
         },
         floatingActionButton = {
             if (destinoPrincipal == DestinoPrincipal.INICIO) {
+                val descripcionRegistrar = stringResource(R.string.inicio_registrar)
                 ExtendedFloatingActionButton(
                     onClick = { navController.navigate(Rutas.NUEVO_MOVIMIENTO) },
                     icon = { Icon(Icons.Filled.Add, contentDescription = null) },
-                    text = { Text(stringResource(R.string.inicio_registrar)) },
+                    text = { Text(descripcionRegistrar) },
+                    modifier = Modifier.descripcionAccesible(descripcionRegistrar),
                 )
             }
         },

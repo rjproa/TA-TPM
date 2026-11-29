@@ -24,7 +24,7 @@ fun CampoMonto(
         value = valor,
         onValueChange = onValorCambiado,
         label = { Text(etiqueta) },
-        prefix = { Text("S/ ") },
+        prefix = { Text(stringResource(R.string.moneda_prefijo)) },
         textStyle = MaterialTheme.typography.headlineSmall,
         singleLine = true,
         isError = error != null,

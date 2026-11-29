@@ -148,4 +148,117 @@ class InterpreteMensajeTest {
     fun montoSinVerboNiFechaNoEsRegistro() {
         assertTrue(interpretar("mi sueldo es 2500") is Intencion.Pregunta)
     }
+
+    private fun fechaDe(mensaje: String, hoyFijo: LocalDate = hoy): LocalDate =
+        (InterpreteMensaje.interpretar(mensaje, categorias, hoyFijo) as Intencion.RegistrarGasto).fecha
+
+    @Test
+    fun haceNDiasConCifra() {
+        val r = registro("hace 3 días gasté 5 en comida")
+        assertEquals(hoy.minusDays(3), r.fecha)
+        assertEquals(500L, r.montoCentimos)
+        assertEquals(hoy.minusDays(1), fechaDe("hace 1 dia gasté 5 en comida"))
+        assertEquals(hoy.minusDays(10), fechaDe("gasté 8 en comida hace 10 dias"))
+    }
+
+    @Test
+    fun haceNDiasConPalabra() {
+        assertEquals(hoy.minusDays(2), fechaDe("hace dos días gasté 5 en comida"))
+        assertEquals(hoy.minusDays(1), fechaDe("hace un día gasté 5 en comida"))
+        assertEquals(hoy.minusDays(10), fechaDe("hace diez dias pagué 40 de luz"))
+    }
+
+    @Test
+    fun diaDeLaSemanaTomaLaFechaMasRecienteAnterior() {
+        // 2026-11-26 es jueves
+        assertEquals(LocalDate.parse("2026-11-23"), fechaDe("el lunes gasté 20 en comida"))
+        assertEquals(LocalDate.parse("2026-11-24"), fechaDe("el martes pasado gasté 20 en comida"))
+        assertEquals(LocalDate.parse("2026-11-25"), fechaDe("gasté 20 en comida el miércoles"))
+        assertEquals(LocalDate.parse("2026-11-25"), fechaDe("el miercoles gasté 20 en comida"))
+        assertEquals(LocalDate.parse("2026-11-21"), fechaDe("sábado gasté 20 en comida"))
+        assertEquals(LocalDate.parse("2026-11-21"), fechaDe("sabado gasté 20 en comida"))
+        assertEquals(LocalDate.parse("2026-11-22"), fechaDe("el domingo gasté 20 en comida"))
+        assertEquals(LocalDate.parse("2026-11-20"), fechaDe("el viernes gasté 20 en comida"))
+    }
+
+    @Test
+    fun siHoyEsEseDiaDeLaSemanaSonSieteDiasAtras() {
+        val lunes = LocalDate.parse("2026-11-23")
+        assertEquals(lunes.minusDays(7), fechaDe("el lunes gasté 20 en comida", lunes))
+        assertEquals(hoy.minusDays(7), fechaDe("el jueves gasté 20 en comida"))
+    }
+
+    @Test
+    fun diaDelMesActualSiYaPasoOEsHoy() {
+        assertEquals(LocalDate.parse("2026-11-25"), fechaDe("el 25 gasté 30 en comida"))
+        assertEquals(LocalDate.parse("2026-11-10"), fechaDe("el día 10 gasté 30 en comida"))
+        assertEquals(hoy, fechaDe("el 26 gasté 30 en comida"))
+    }
+
+    @Test
+    fun diaDelMesDelMesAnteriorSiTodaviaNoLlego() {
+        assertEquals(LocalDate.parse("2026-10-28"), fechaDe("el 28 gasté 30 en comida"))
+        assertEquals(LocalDate.parse("2026-10-31"), fechaDe("el 31 gasté 30 en comida"))
+        assertEquals(LocalDate.parse("2026-11-28"), fechaDe("el día 28 gasté 5 en comida", LocalDate.parse("2026-12-05")))
+    }
+
+    @Test
+    fun cambioDeAnioAlRetrocederUnMes() {
+        val enero = LocalDate.parse("2027-01-05")
+        assertEquals(LocalDate.parse("2026-12-28"), fechaDe("el 28 gasté 30 en comida", enero))
+    }
+
+    @Test
+    fun diaQueNoExisteEnElMesUsaHoy() {
+        val diciembre = LocalDate.parse("2026-12-05")
+        assertEquals(diciembre, fechaDe("el 31 gasté 30 en comida", diciembre))
+        assertEquals(hoy, fechaDe("el 0 gasté 30 en comida"))
+        assertEquals(hoy, fechaDe("el 45 gasté 30 en comida"))
+    }
+
+    @Test
+    fun elMontoNoSeTomaComoDia() {
+        val r = registro("gasté 25 en comida")
+        assertEquals(hoy, r.fecha)
+        assertEquals(2500L, r.montoCentimos)
+        assertEquals(hoy, fechaDe("gasté 31 en comida"))
+        assertEquals(hoy, fechaDe("hoy 25 en comida"))
+    }
+
+    @Test
+    fun diaYMontoJuntos() {
+        val r = registro("el 20 gasté 25 en comida")
+        assertEquals(LocalDate.parse("2026-11-20"), r.fecha)
+        assertEquals(2500L, r.montoCentimos)
+    }
+
+    @Test
+    fun fechaRelativaAlInicioRegistraSinVerbo() {
+        val r = registro("el lunes 20 en pasajes")
+        assertEquals(LocalDate.parse("2026-11-23"), r.fecha)
+        assertEquals(2000L, r.montoCentimos)
+        assertEquals(transporte, r.categoria)
+    }
+
+    @Test
+    fun fechaDeMasDeSesentaDiasUsaHoy() {
+        assertEquals(hoy.minusDays(60), fechaDe("hace 60 días gasté 5 en comida"))
+        assertEquals(hoy, fechaDe("hace 61 días gasté 5 en comida"))
+        assertEquals(hoy, fechaDe("hace 400 días gasté 5 en comida"))
+    }
+
+    @Test
+    fun nuncaDaFechaFutura() {
+        listOf(
+            "el lunes", "el martes", "el viernes", "el domingo", "el 1", "el 15", "el 30", "el 31", "hace 1 día",
+        ).forEach { expresion ->
+            assertTrue(expresion, !fechaDe("$expresion gasté 5 en comida").isAfter(hoy))
+        }
+    }
+
+    @Test
+    fun ayerYAnteayerSiguenFuncionando() {
+        assertEquals(hoy.minusDays(1), fechaDe("ayer gasté 5 en comida"))
+        assertEquals(hoy.minusDays(2), fechaDe("anteayer gasté 5 en comida"))
+    }
 }

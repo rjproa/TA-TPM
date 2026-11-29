@@ -68,4 +68,29 @@ class ReconocedorVozTest {
             estadoTrasError(TipoErrorVoz.NoEntendido, detenidoPorUsuario = false),
         )
     }
+
+    @Test
+    fun servidorDesconectado_esSinConexion() {
+        assertEquals(TipoErrorVoz.SinConexion, tipoErrorDeReconocimiento(SpeechRecognizer.ERROR_SERVER_DISCONNECTED))
+    }
+
+    @Test
+    fun sinRed_losErroresGenericosSonSinConexion() {
+        assertEquals(TipoErrorVoz.SinConexion, tipoErrorDeReconocimiento(SpeechRecognizer.ERROR_CLIENT, hayRed = false))
+        assertEquals(TipoErrorVoz.SinConexion, tipoErrorDeReconocimiento(12, hayRed = false))
+        assertEquals(TipoErrorVoz.SinConexion, tipoErrorDeReconocimiento(13, hayRed = false))
+        assertEquals(TipoErrorVoz.SinConexion, ajustarPorRed(TipoErrorVoz.SinServicio, hayRed = false))
+    }
+
+    @Test
+    fun conRed_losErroresGenericosSeConservan() {
+        assertEquals(TipoErrorVoz.Otro, tipoErrorDeReconocimiento(13, hayRed = true))
+        assertEquals(TipoErrorVoz.SinServicio, ajustarPorRed(TipoErrorVoz.SinServicio, hayRed = true))
+    }
+
+    @Test
+    fun sinRed_noSeCambianPermisoNiNoEntendido() {
+        assertEquals(TipoErrorVoz.SinPermiso, tipoErrorDeReconocimiento(SpeechRecognizer.ERROR_INSUFFICIENT_PERMISSIONS, hayRed = false))
+        assertEquals(TipoErrorVoz.NoEntendido, tipoErrorDeReconocimiento(SpeechRecognizer.ERROR_NO_MATCH, hayRed = false))
+    }
 }

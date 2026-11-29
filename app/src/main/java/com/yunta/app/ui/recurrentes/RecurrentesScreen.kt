@@ -17,6 +17,7 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.EventRepeat
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExtendedFloatingActionButton
@@ -46,7 +47,9 @@ import com.yunta.app.domain.model.Categoria
 import com.yunta.app.domain.model.MedioPago
 import com.yunta.app.ui.components.CampoMonto
 import com.yunta.app.ui.components.DialogoConfirmacion
+import com.yunta.app.ui.components.EstadoVacio
 import com.yunta.app.ui.components.SelectorCategoria
+import com.yunta.app.ui.components.descripcionAccesible
 import com.yunta.app.ui.components.etiqueta
 
 @Composable
@@ -76,10 +79,10 @@ fun RecurrentesScreen(
             }
             if (uiState.gastos.isEmpty()) {
                 item {
-                    Text(
-                        stringResource(R.string.recurrentes_vacio),
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.padding(horizontal = 16.dp),
+                    EstadoVacio(
+                        icono = Icons.Filled.EventRepeat,
+                        titulo = stringResource(R.string.recurrentes_vacio_titulo),
+                        mensaje = stringResource(R.string.recurrentes_vacio),
                     )
                 }
             }
@@ -102,13 +105,15 @@ fun RecurrentesScreen(
             }
         }
 
+        val descripcionNuevo = stringResource(R.string.recurrentes_nuevo)
         ExtendedFloatingActionButton(
             onClick = viewModel::nuevo,
             icon = { Icon(Icons.Filled.Add, contentDescription = null) },
-            text = { Text(stringResource(R.string.recurrentes_nuevo)) },
+            text = { Text(descripcionNuevo) },
             modifier = Modifier
                 .align(Alignment.BottomEnd)
-                .padding(16.dp),
+                .padding(16.dp)
+                .descripcionAccesible(descripcionNuevo),
         )
     }
 
