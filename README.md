@@ -1,4 +1,4 @@
-# Yunta
+# Yunta 🤖
 
 App Android de control de gastos personales con un asesor al que se le habla o escribe.
 
