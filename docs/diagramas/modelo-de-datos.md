@@ -2,7 +2,7 @@
 
 ## Room (esquema 6)
 
-Base de datos `yunta.db`, versión 6, con migraciones automáticas del 1 al 6. Los montos se guardan en céntimos (`Long`). Las fechas se guardan como texto ISO (`LocalDate`) mediante convertidores. Las columnas `tipo`, `grupo`, `medio_pago`, `origen` y `autor` guardan el nombre de un enum.
+Base de datos `yunta.db`, versión 6, con migraciones automáticas del 1 al 6. Los montos se guardan en céntimos (`Long`). Las fechas (`LocalDate`) se guardan como número entero de días desde 1970 (`toEpochDay`) mediante convertidores. Las columnas `tipo`, `grupo`, `medio_pago`, `origen` y `autor` guardan el nombre de un enum.
 
 ```mermaid
 erDiagram
@@ -18,7 +18,7 @@ erDiagram
         TEXT tipo
         INTEGER monto_centimos
         INTEGER categoria_id FK
-        TEXT fecha
+        INTEGER fecha
         TEXT medio_pago
         TEXT nota
         TEXT origen
@@ -47,7 +47,7 @@ erDiagram
         INTEGER voz_activada
     }
     dias_sin_gasto {
-        TEXT fecha PK
+        INTEGER fecha PK
     }
     mensajes_chat {
         INTEGER id PK
@@ -92,3 +92,5 @@ flowchart LR
 | `usuarios/{uid}/config/ajustes` | Solo el dueño | Presupuesto, porcentajes, recordatorio y voz. |
 | `usuarios/{uid}/amigos/{amigoUid}` | Solo el dueño | `agregadoEn` (hora del servidor). La amistad es de un solo sentido. |
 | `perfiles/{uid}` | Lectura: cualquier cuenta con sesión. Escritura: solo el dueño | `nombre` (1 a 30 caracteres), `codigo` (6 caracteres), `racha`, `mejorRacha` (enteros mayores o iguales a 0) y `actualizadoEn`. No contiene montos ni movimientos. |
+
+Versión editable: [modelo-de-datos.drawio](modelo-de-datos.drawio) · imagen: [png/modelo-de-datos.png](png/modelo-de-datos.png)

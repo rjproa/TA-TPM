@@ -107,3 +107,7 @@ flowchart LR
     M -->|push| Prod["prod.yml<br/>localiza la candidata y verifica el hash"]
     Prod -->|aprobación manual| ROf["Release oficial vX.Y.Z"]
 ```
+
+Versión editable: [arquitectura.drawio](arquitectura.drawio) · imagen: [png/arquitectura.png](png/arquitectura.png)
+
+Flujos (registrar un gasto, preguntar a Yunta, respaldo y restauración): [flujos.drawio](flujos.drawio) · imagen: [png/flujos.png](png/flujos.png)

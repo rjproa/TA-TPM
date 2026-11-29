@@ -79,3 +79,5 @@ Las rutas secundarias no muestran la barra inferior. Al guardar o al pulsar atr�
 | `cuenta/login` | LoginScreen | Destino inicial sin sesión |
 | `cuenta/registro` | RegistroScreen | Login |
 | `cuenta/recuperar` | RecuperarScreen | Login |
+
+Versión editable: [navegacion.drawio](navegacion.drawio) · imagen: [png/navegacion.png](png/navegacion.png)
