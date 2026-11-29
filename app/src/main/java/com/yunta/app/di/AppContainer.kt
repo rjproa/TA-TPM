@@ -10,13 +10,17 @@ import com.google.firebase.firestore.FirebaseFirestoreSettings
 import com.google.firebase.firestore.MemoryCacheSettings
 import com.yunta.app.BuildConfig
 import com.yunta.app.data.local.YuntaDatabase
+import com.yunta.app.data.remote.firebase.AmigosDataSource
 import com.yunta.app.data.remote.firebase.AuthDataSource
 import com.yunta.app.data.remote.firebase.FirestoreDataSource
+import com.yunta.app.data.remote.firebase.PerfilDataSource
 import com.yunta.app.data.remote.ia.ClienteRetrofit
 import com.yunta.app.data.remote.ia.ProveedorGemini
 import com.yunta.app.data.remote.ia.ProveedorIA
 import com.yunta.app.data.repository.AjustesRepository
 import com.yunta.app.data.repository.AjustesRepositoryRoom
+import com.yunta.app.data.repository.AmigosRepository
+import com.yunta.app.data.repository.AmigosRepositoryFirestore
 import com.yunta.app.data.repository.AsesorRepository
 import com.yunta.app.data.repository.AsesorRepositoryRoom
 import com.yunta.app.data.repository.AuthRepository
@@ -36,8 +40,19 @@ import com.yunta.app.data.repository.ResumenRepositoryRoom
 import com.yunta.app.trabajo.ProgramadorTareas
 import com.yunta.app.ubicacion.ProveedorUbicacion
 import com.yunta.app.ubicacion.ProveedorUbicacionFused
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.emptyFlow
+import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.launch
 
 /** Crea una sola vez los objetos que comparten las pantallas. */
+@OptIn(ExperimentalCoroutinesApi::class)
 class AppContainer(context: Context) {
     private val database = YuntaDatabase.crear(context)
 
@@ -66,11 +81,35 @@ class AppContainer(context: Context) {
         AuthDataSource(if (firebaseConfigurado) FirebaseAuth.getInstance() else null),
     )
 
+    private val firestore: FirebaseFirestore? = if (firebaseConfigurado) crearFirestore() else null
+
     val respaldoRepository: RespaldoRepository = RespaldoRepositoryFirestore(
         database,
-        FirestoreDataSource(if (firebaseConfigurado) crearFirestore() else null),
+        FirestoreDataSource(firestore),
         hayConexion = { hayInternet(context) },
     )
+
+    val amigosRepository: AmigosRepository = AmigosRepositoryFirestore(
+        PerfilDataSource(firestore),
+        AmigosDataSource(firestore),
+        rachaRepository,
+        hayConexion = { hayInternet(context) },
+    )
+
+    private val scopeAplicacion = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+
+    init {
+        // La racha se publica mientras haya sesión; al cerrarla flatMapLatest cancela la publicación.
+        scopeAplicacion.launch {
+            authRepository.sesion
+                .map { it?.uid }
+                .distinctUntilChanged()
+                .flatMapLatest { uid ->
+                    if (uid == null) emptyFlow() else flow<Nothing> { amigosRepository.publicarRacha(uid) }
+                }
+                .collect {}
+        }
+    }
 
     /** Sin caché en disco: respaldar y restaurar son operaciones con el servidor, no escrituras en cola. */
     private fun crearFirestore(): FirebaseFirestore = FirebaseFirestore.getInstance().apply {

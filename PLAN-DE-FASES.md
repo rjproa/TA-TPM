@@ -411,15 +411,28 @@ En Firestore (fase 7) cada usuario tiene sus datos bajo `usuarios/{uid}/...` con
 - Ranking ordenado por racha actual, actualizado en vivo.
 - Publicar la racha en la nube cada vez que cambia.
 
+**Decisiones que cambiaron respecto al plan original**
+- La amistad es en un solo sentido, como «seguir»: agregar a alguien no hace que él te vea a ti. Cada cuenta decide a quién ve en su ranking.
+- No hay pestaña nueva en la barra inferior. Se entra tocando la tarjeta de racha de Inicio («Ver ranking ›») o desde Ajustes, en «Amigos y ranking». La ruta es `amigos/ranking`.
+- El perfil se crea cuando la persona escribe su nombre por primera vez; hasta entonces no se publica nada.
+- Los empates comparten posición (1, 1, 3): misma racha actual y misma mejor racha.
+- La racha se publica desde un scope de aplicación atado a la sesión: se cancela al cerrar sesión y, si no hay red, no se muestra error y se reintenta en el siguiente cambio.
+
+**Estructura en Firestore**
+- `perfiles/{uid}`: `nombre` (1 a 30 caracteres), `codigo` (6 caracteres), `racha` (entero ≥ 0), `mejorRacha` (entero ≥ 0) y `actualizadoEn` (marca de tiempo del servidor). No contiene montos ni movimientos.
+- `usuarios/{uid}/amigos/{amigoUid}`: `agregadoEn` (marca de tiempo del servidor).
+- Reglas (`firestore.rules`): cualquier cuenta con sesión puede leer `perfiles`; solo el dueño puede crear, actualizar o borrar el suyo, y el documento resultante solo puede tener esos cinco campos con esos tipos. `usuarios/{uid}/**` sigue siendo solo del dueño. Las reglas deben publicarse en la consola de Firebase para que la fase funcione.
+
 **Archivos que se crean**
-- `data/remote/firebase/PerfilDataSource.kt`, `data/remote/firebase/AmigosDataSource.kt`.
+- `data/remote/firebase/PerfilDataSource.kt`, `AmigosDataSource.kt`, `MapeadoresPerfil.kt`, `ErroresAmigos.kt`.
 - `data/repository/AmigosRepository.kt`.
-- `domain/model/PerfilPublico.kt`, `domain/GeneradorCodigoAmigo.kt`.
-- `ui/amigos/RankingScreen.kt`, `ui/amigos/AmigosViewModel.kt`, `ui/amigos/AgregarAmigoDialog.kt`, `ui/amigos/MiCodigoCard.kt`.
-- Cambios: `firestore.rules` añade las reglas de `perfiles`; `Destinos.kt` añade la sección.
+- `domain/model/PerfilPublico.kt`, `domain/GeneradorCodigoAmigo.kt`, `domain/OrdenRanking.kt`, `domain/ValidacionPerfil.kt`.
+- `ui/amigos/RankingScreen.kt`, `AmigosViewModel.kt`, `AgregarAmigoDialog.kt`, `MiCodigoCard.kt`, `TextosAmigos.kt`.
+- Cambios: `firestore.rules`; `Destinos.kt` (ruta `amigos/ranking`); `YuntaNavHost.kt`; `AppContainer.kt` (repositorio y publicación de la racha); `TarjetaRacha.kt` y `InicioScreen.kt` (tarjeta clicable); `AjustesScreen.kt` (ítem nuevo). La base Room no cambia: no hay migración.
 
 **Qué necesitas tener**
 - Dos cuentas de prueba y, de preferencia, dos teléfonos.
+- Las reglas nuevas publicadas en Firebase.
 
 **Terminado cuando**
 - Ingresar el código de otra cuenta la agrega a la lista; un código inexistente muestra un error claro.

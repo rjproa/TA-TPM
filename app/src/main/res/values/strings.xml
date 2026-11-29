@@ -307,4 +307,50 @@
     <string name="oferta_titulo">Respaldo encontrado</string>
     <string name="oferta_mensaje">Encontramos un respaldo %1$s. ¿Restaurarlo?</string>
     <string name="oferta_ahora_no">Ahora no</string>
+
+    <string name="ajustes_amigos">Amigos y ranking</string>
+    <string name="ajustes_amigos_detalle">Compara tu racha con la de tus amigos</string>
+    <string name="racha_ver_ranking">Ver ranking ›</string>
+
+    <string name="ranking_titulo">Amigos y ranking</string>
+    <string name="ranking_nombre_titulo">¿Cómo quieres que te vean tus amigos?</string>
+    <string name="ranking_nombre_explicacion">Tus amigos solo verán este nombre, tu código y tus rachas. Nunca tus montos.</string>
+    <string name="ranking_nombre_campo">Nombre</string>
+    <string name="ranking_nombre_vacio">Escribe un nombre</string>
+    <string name="ranking_nombre_largo">Usa 30 caracteres como máximo</string>
+    <string name="ranking_editar_nombre">Cambiar nombre</string>
+    <string name="ranking_mi_codigo">Tu código de amigo</string>
+    <string name="ranking_copiar">Copiar</string>
+    <string name="ranking_compartir">Compartir</string>
+    <string name="ranking_codigo_copiado">Código copiado</string>
+    <string name="ranking_compartir_texto">Agrégame en Yunta con el código %1$s</string>
+    <string name="ranking_compartir_titulo">Compartir código</string>
+    <string name="ranking_agregar">Agregar amigo</string>
+    <string name="ranking_agregar_codigo">Código de tu amigo</string>
+    <string name="ranking_agregar_confirmar">Agregar</string>
+    <string name="ranking_posicion_oro">🥇</string>
+    <string name="ranking_posicion_plata">🥈</string>
+    <string name="ranking_posicion_bronce">🥉</string>
+    <string name="ranking_yo">%1$s (tú)</string>
+    <plurals name="ranking_racha">
+        <item quantity="one">Racha: %1$d día</item>
+        <item quantity="many">Racha: %1$d días</item>
+        <item quantity="other">Racha: %1$d días</item>
+    </plurals>
+    <string name="ranking_mejor">Mejor: %1$d</string>
+    <string name="ranking_vacio">Agrega a tus amigos con su código para competir por la racha más larga</string>
+    <string name="ranking_quitar_amigo">Quitar a %1$s</string>
+    <string name="ranking_quitar_titulo">¿Quitar amigo?</string>
+    <string name="ranking_quitar_aviso">%1$s dejará de aparecer en tu ranking. Podrás agregarlo de nuevo con su código.</string>
+    <string name="ranking_quitar_confirmar">Quitar</string>
+    <string name="ranking_amigo_agregado">Amigo agregado</string>
+    <string name="ranking_amigo_quitado">Amigo quitado</string>
+    <string name="ranking_error_codigo_invalido">El código tiene 6 letras o números</string>
+    <string name="ranking_error_no_encontrado">No encontramos ese código</string>
+    <string name="ranking_error_codigo_propio">Ese es tu propio código</string>
+    <string name="ranking_error_ya_agregado">Ya está en tu lista</string>
+    <string name="ranking_error_sin_conexion">Sin conexión. Inténtalo cuando tengas internet</string>
+    <string name="ranking_error_tiempo">Tardó demasiado. Inténtalo de nuevo</string>
+    <string name="ranking_error_permiso">No tienes permiso para esta acción. Cierra sesión y vuelve a entrar</string>
+    <string name="ranking_error_otro">No se pudo completar la operación. Inténtalo de nuevo</string>
 </resources>

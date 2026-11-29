@@ -4,5 +4,15 @@ service cloud.firestore {
     match /usuarios/{uid}/{document=**} {
       allow read, write: if request.auth != null && request.auth.uid == uid;
     }
+    match /perfiles/{uid} {
+      allow read: if request.auth != null;
+      allow create, update: if request.auth != null && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['nombre','codigo','racha','mejorRacha','actualizadoEn'])
+        && request.resource.data.nombre is string && request.resource.data.nombre.size() > 0 && request.resource.data.nombre.size() <= 30
+        && request.resource.data.codigo is string && request.resource.data.codigo.size() == 6
+        && request.resource.data.racha is int && request.resource.data.racha >= 0
+        && request.resource.data.mejorRacha is int && request.resource.data.mejorRacha >= 0;
+      allow delete: if request.auth != null && request.auth.uid == uid;
+    }
   }
 }

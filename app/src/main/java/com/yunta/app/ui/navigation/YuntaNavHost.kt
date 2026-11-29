@@ -8,6 +8,7 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.navArgument
 import com.yunta.app.ui.ajustes.AjustesScreen
+import com.yunta.app.ui.amigos.RankingScreen
 import com.yunta.app.ui.asesor.AsesorScreen
 import com.yunta.app.ui.categorias.CategoriasScreen
 import com.yunta.app.ui.dashboard.DashboardScreen
@@ -33,7 +34,10 @@ fun YuntaNavHost(
         startDestination = DestinoPrincipal.INICIO.ruta,
         modifier = modifier,
     ) {
-        composable(DestinoPrincipal.INICIO.ruta) { InicioScreen(onMovimientoSeleccionado = editar) }
+        composable(DestinoPrincipal.INICIO.ruta) { InicioScreen(
+                onMovimientoSeleccionado = editar,
+                onVerRanking = { navController.navigate(Rutas.RANKING) },
+            ) }
         composable(DestinoPrincipal.HISTORIAL.ruta) { HistorialScreen(onMovimientoSeleccionado = editar) }
         composable(DestinoPrincipal.DASHBOARD.ruta) {
             DashboardScreen(
@@ -48,6 +52,7 @@ fun YuntaNavHost(
                 onPresupuesto = { navController.navigate(Rutas.PRESUPUESTO) },
                 onCategorias = { navController.navigate(Rutas.CATEGORIAS) },
                 onRecurrentes = { navController.navigate(Rutas.RECURRENTES) },
+                onAmigos = { navController.navigate(Rutas.RANKING) },
                 onMensaje = onMensaje,
             )
         }
@@ -71,6 +76,7 @@ fun YuntaNavHost(
         }
         composable(Rutas.CATEGORIAS) { CategoriasScreen(onMensaje = onMensaje) }
         composable(Rutas.RECURRENTES) { RecurrentesScreen(onMensaje = onMensaje) }
+        composable(Rutas.RANKING) { RankingScreen(onMensaje = onMensaje) }
         composable(Rutas.PRESUPUESTO) { PresupuestoScreen(onTerminado = onTerminado) }
     }
 }

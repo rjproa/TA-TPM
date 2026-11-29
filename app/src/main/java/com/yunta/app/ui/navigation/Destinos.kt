@@ -33,6 +33,7 @@ object Rutas {
     const val CATEGORIAS = "ajustes/categorias"
     const val PRESUPUESTO = "ajustes/presupuesto"
     const val RECURRENTES = "ajustes/recurrentes"
+    const val RANKING = "amigos/ranking"
     const val MAPA_GASTOS = "dashboard/mapa/{$ARG_DESDE}/{$ARG_HASTA}"
 
     fun editarMovimiento(id: Long) = "movimientos/editar/$id"

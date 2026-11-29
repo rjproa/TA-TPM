@@ -21,6 +21,7 @@ import androidx.compose.material.icons.filled.AccountCircle
 import androidx.compose.material.icons.filled.Category
 import androidx.compose.material.icons.filled.CloudSync
 import androidx.compose.material.icons.filled.EventRepeat
+import androidx.compose.material.icons.filled.Leaderboard
 import androidx.compose.material.icons.filled.Notifications
 import androidx.compose.material.icons.filled.Savings
 import androidx.compose.material3.AlertDialog
@@ -64,6 +65,7 @@ fun AjustesScreen(
     onPresupuesto: () -> Unit,
     onCategorias: () -> Unit,
     onRecurrentes: () -> Unit,
+    onAmigos: () -> Unit,
     onMensaje: (Int) -> Unit,
     modifier: Modifier = Modifier,
     viewModel: AjustesViewModel = viewModel(factory = AjustesViewModel.Factory),
@@ -114,6 +116,14 @@ fun AjustesScreen(
             leadingContent = { Icon(Icons.Filled.EventRepeat, contentDescription = null) },
             trailingContent = { Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null) },
             modifier = Modifier.clickable(onClick = onRecurrentes),
+        )
+        HorizontalDivider()
+        ListItem(
+            headlineContent = { Text(stringResource(R.string.ajustes_amigos)) },
+            supportingContent = { Text(stringResource(R.string.ajustes_amigos_detalle)) },
+            leadingContent = { Icon(Icons.Filled.Leaderboard, contentDescription = null) },
+            trailingContent = { Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null) },
+            modifier = Modifier.clickable(onClick = onAmigos),
         )
         HorizontalDivider()
         ListItem(

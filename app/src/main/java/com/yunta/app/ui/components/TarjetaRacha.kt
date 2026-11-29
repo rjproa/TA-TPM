@@ -28,9 +28,11 @@ fun TarjetaRacha(
     racha: Racha,
     hoyRegistrado: Boolean,
     onHoyNoGaste: () -> Unit,
+    onVerRanking: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     Card(
+        onClick = onVerRanking,
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
         modifier = modifier.fillMaxWidth(),
     ) {
@@ -50,6 +52,11 @@ fun TarjetaRacha(
                     pluralStringResource(R.plurals.racha_mejor, racha.mejor, racha.mejor),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                Text(
+                    stringResource(R.string.racha_ver_ranking),
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.primary,
                 )
             }
             if (!hoyRegistrado) {

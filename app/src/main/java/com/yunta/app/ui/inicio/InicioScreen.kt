@@ -32,6 +32,7 @@ import com.yunta.app.ui.components.TarjetaResumen
 @Composable
 fun InicioScreen(
     onMovimientoSeleccionado: (Long) -> Unit,
+    onVerRanking: () -> Unit,
     modifier: Modifier = Modifier,
     viewModel: InicioViewModel = viewModel(factory = InicioViewModel.Factory),
 ) {
@@ -76,6 +77,7 @@ fun InicioScreen(
                     racha = uiState.racha,
                     hoyRegistrado = uiState.hoyRegistrado,
                     onHoyNoGaste = viewModel::marcarHoySinGasto,
+                    onVerRanking = onVerRanking,
                     modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 12.dp),
                 )
             }
