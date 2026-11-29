@@ -13,6 +13,7 @@ import com.yunta.app.data.local.dao.DiaSinGastoDao
 import com.yunta.app.data.local.dao.GastoRecurrenteDao
 import com.yunta.app.data.local.dao.MensajeChatDao
 import com.yunta.app.data.local.dao.MovimientoDao
+import com.yunta.app.data.local.dao.RespaldoDao
 import com.yunta.app.data.local.dao.ResumenDao
 import com.yunta.app.data.local.entity.AjustesEntity
 import com.yunta.app.data.local.entity.CategoriaEntity
@@ -50,6 +51,7 @@ abstract class YuntaDatabase : RoomDatabase() {
     abstract fun gastoRecurrenteDao(): GastoRecurrenteDao
     abstract fun resumenDao(): ResumenDao
     abstract fun mensajeChatDao(): MensajeChatDao
+    abstract fun respaldoDao(): RespaldoDao
 
     companion object {
         fun crear(context: Context): YuntaDatabase =

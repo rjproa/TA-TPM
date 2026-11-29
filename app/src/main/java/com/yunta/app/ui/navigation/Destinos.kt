@@ -40,3 +40,10 @@ object Rutas {
     /** Los extremos del periodo viajan como día de la época (LocalDate.toEpochDay). */
     fun mapaGastos(desde: Long, hasta: Long) = "dashboard/mapa/$desde/$hasta"
 }
+
+/** Pantallas que se ven sin sesión; viven en su propio grafo, aparte de la app. */
+object RutasCuenta {
+    const val LOGIN = "cuenta/login"
+    const val REGISTRO = "cuenta/registro"
+    const val RECUPERAR = "cuenta/recuperar"
+}

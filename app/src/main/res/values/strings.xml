@@ -162,7 +162,6 @@
     <string name="voz_abrir_ajustes">Abrir ajustes</string>
     <string name="ajustes_version">Versión %1$s (%2$d)</string>
     <string name="ajustes_compilacion">Compilación: %1$s · %2$s</string>
-    <string name="ajustes_descripcion">Aquí configurarás la voz y tu cuenta.</string>
     <string name="ajustes_presupuesto">Presupuesto</string>
     <string name="ajustes_presupuesto_detalle">Ingreso, día de cobro y porcentajes</string>
 
@@ -253,4 +252,59 @@
     </plurals>
     <string name="movimiento_gasto_fijo">Gasto fijo</string>
     <string name="movimiento_desde_chat">Desde el chat</string>
+
+    <string name="cuenta_login_titulo">Inicia sesión</string>
+    <string name="cuenta_login_descripcion">Entra con tu cuenta para guardar tus datos en la nube y recuperarlos en otro teléfono.</string>
+    <string name="cuenta_registro_titulo">Crea tu cuenta</string>
+    <string name="cuenta_registro_descripcion">Con tu correo podrás respaldar tus movimientos y restaurarlos cuando cambies de teléfono.</string>
+    <string name="cuenta_recuperar_titulo">Recupera tu contraseña</string>
+    <string name="cuenta_recuperar_descripcion">Escribe tu correo y te enviaremos un enlace para elegir una contraseña nueva.</string>
+    <string name="cuenta_recuperar_enviar">Enviar enlace</string>
+    <string name="cuenta_recuperar_enviado">Te enviamos un correo para restablecer tu contraseña. Si no lo ves, revisa la carpeta de spam.</string>
+    <string name="cuenta_correo">Correo</string>
+    <string name="cuenta_clave">Contraseña</string>
+    <string name="cuenta_confirmar_clave">Repite la contraseña</string>
+    <string name="cuenta_entrar">Entrar</string>
+    <string name="cuenta_crear">Crear cuenta</string>
+    <string name="cuenta_olvide">Olvidé mi contraseña</string>
+    <string name="cuenta_ir_registro">¿No tienes cuenta? Regístrate</string>
+    <string name="cuenta_ir_login">¿Ya tienes cuenta? Inicia sesión</string>
+    <string name="cuenta_volver_login">Volver a iniciar sesión</string>
+    <string name="cuenta_firebase_falta">Falta configurar Firebase</string>
+    <string name="cuenta_error_correo_invalido">El correo no tiene un formato válido</string>
+    <string name="cuenta_error_clave_corta">La contraseña debe tener al menos 6 caracteres</string>
+    <string name="cuenta_error_claves_distintas">Las contraseñas no coinciden</string>
+    <string name="cuenta_error_correo_en_uso">Ese correo ya está registrado</string>
+    <string name="cuenta_error_credenciales">Correo o contraseña incorrectos</string>
+    <string name="cuenta_error_clave_debil">La contraseña es muy débil: usa al menos 6 caracteres</string>
+    <string name="cuenta_error_sin_conexion">Sin conexión a internet. Revisa tu red e inténtalo de nuevo</string>
+    <string name="cuenta_error_intentos">Demasiados intentos. Espera unos minutos e inténtalo de nuevo</string>
+    <string name="cuenta_error_otro">No se pudo completar la operación. Inténtalo de nuevo</string>
+
+    <string name="ajustes_cuenta_titulo">Cuenta</string>
+    <string name="ajustes_cuenta_sesion">Sesión iniciada</string>
+    <string name="ajustes_cerrar_sesion">Cerrar sesión</string>
+    <string name="ajustes_cerrar_sesion_titulo">¿Cerrar sesión?</string>
+    <string name="ajustes_cerrar_sesion_aviso">Tus datos se quedan en este teléfono. Podrás volver a entrar cuando quieras.</string>
+    <string name="ajustes_respaldo_titulo">Respaldo en la nube</string>
+    <string name="ajustes_respaldo_ultimo">Último respaldo: %1$s</string>
+    <string name="ajustes_respaldo_ninguno">Sin respaldos todavía</string>
+    <string name="ajustes_respaldo_consultando">Consultando el último respaldo…</string>
+    <string name="respaldo_fecha_hoy">hoy %1$s</string>
+    <string name="respaldo_fecha_ayer">ayer %1$s</string>
+    <string name="respaldo_fecha_otro">%1$s, %2$s</string>
+    <string name="respaldo_ahora">Respaldar ahora</string>
+    <string name="respaldo_restaurar">Restaurar</string>
+    <string name="respaldo_restaurar_titulo">¿Restaurar el respaldo?</string>
+    <string name="respaldo_restaurar_aviso">Los movimientos, categorías, ajustes, gastos fijos y días sin gasto de este teléfono se reemplazarán por los del último respaldo. El historial del chat no cambia.</string>
+    <string name="respaldo_guardado">Respaldo guardado</string>
+    <string name="respaldo_restaurado">Datos restaurados</string>
+    <string name="respaldo_sin_respaldo">Todavía no tienes un respaldo</string>
+    <string name="respaldo_error_sin_conexion">Sin conexión a internet. Inténtalo de nuevo cuando tengas red</string>
+    <string name="respaldo_error_tiempo">La operación tardó demasiado. Revisa tu conexión e inténtalo de nuevo</string>
+    <string name="respaldo_error_permiso">Firebase rechazó el acceso. Cierra sesión y vuelve a entrar</string>
+    <string name="respaldo_error_otro">No se pudo completar la operación. Inténtalo de nuevo</string>
+    <string name="oferta_titulo">Respaldo encontrado</string>
+    <string name="oferta_mensaje">Encontramos un respaldo %1$s. ¿Restaurarlo?</string>
+    <string name="oferta_ahora_no">Ahora no</string>
 </resources>

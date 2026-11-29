@@ -366,6 +366,20 @@ En Firestore (fase 7) cada usuario tiene sus datos bajo `usuarios/{uid}/...` con
 - `ui/cuenta/LoginScreen.kt`, `ui/cuenta/RegistroScreen.kt`, `ui/cuenta/RecuperarScreen.kt`, `ui/cuenta/CuentaViewModel.kt`.
 - Cambios: plugin de Google Services en los archivos Gradle; `YuntaNavHost.kt` separa el flujo con y sin sesión; `AjustesScreen.kt` agrega la sección de respaldo. La base de datos local no cambia.
 
+**Cómo quedó**
+- El plugin `com.google.gms.google-services` se aplica solo si existe `app/google-services.json`. Sin el archivo (por ejemplo en GitHub Actions) la app compila igual, y la pantalla de inicio de sesión muestra "Falta configurar Firebase" con los botones deshabilitados.
+- Firebase BOM 34.19.0: la 35.x exige Kotlin 2.4 y no compila con el 2.2.10 del proyecto.
+- En Firebase hay dos apps registradas en el mismo proyecto (`yunta-b2214`): `com.yunta.app` (oficial) y `com.yunta.app.dev` (la variante Yunta Dev). Un solo `google-services.json` trae las dos.
+- Estructura en Firestore, con el id local como id del documento (los días sin gasto usan su fecha):
+  - `usuarios/{uid}`: `ultimoRespaldo` (hora del servidor), `version` y los conteos de cada colección.
+  - `usuarios/{uid}/movimientos`, `categorias`, `gastosRecurrentes` y `diasSinGasto`.
+  - `usuarios/{uid}/config/ajustes`: presupuesto, porcentajes, recordatorio y voz.
+- El historial del chat no se respalda.
+- "Respaldar ahora" reemplaza el respaldo anterior: escribe en lotes de hasta 450 operaciones, borra en la nube lo que ya no existe en el teléfono y al final actualiza `ultimoRespaldo`. "Restaurar" descarga todo y reemplaza los datos locales en una sola transacción de Room; antes interpreta todo el respaldo, así que uno dañado no borra nada.
+- Sin internet: se revisa la conectividad antes de empezar, las lecturas van al servidor (`Source.SERVER`), cada paso de red tiene un límite de 20 s y Firestore usa caché solo en memoria. Así el error aparece rápido y no queda ninguna escritura pendiente en disco.
+- Al cerrar sesión no se borran los datos locales.
+- Al iniciar sesión con la base local sin movimientos, si la cuenta tiene respaldo la app ofrece restaurarlo.
+
 **Qué necesitas tener**
 - Proyecto en Firebase (console.firebase.google.com) con tu cuenta de Google, en plan Spark.
 - App Android registrada en ese proyecto con el paquete `com.yunta.app`.

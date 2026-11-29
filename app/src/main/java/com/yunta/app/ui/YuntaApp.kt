@@ -60,6 +60,15 @@ fun YuntaApp() {
         }
     }
 
+    val oferta: OfertaRestauracionViewModel = viewModel(factory = OfertaRestauracionViewModel.Factory)
+    val resultadoRestauracion by oferta.resultado.collectAsStateWithLifecycle()
+    LaunchedEffect(resultadoRestauracion) {
+        resultadoRestauracion?.let {
+            snackbarHostState.showSnackbar(recursos.getString(it))
+            oferta.resultadoMostrado()
+        }
+    }
+
     Scaffold(
         topBar = {
             CenterAlignedTopAppBar(

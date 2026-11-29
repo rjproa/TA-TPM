@@ -7,6 +7,12 @@ plugins {
     alias(libs.plugins.room)
 }
 
+// El archivo con las claves de Firebase no se sube al repositorio. Sin él (por ejemplo en GitHub)
+// la app compila igual y la pantalla de inicio de sesión avisa que falta configurar Firebase.
+if (file("google-services.json").exists()) {
+    apply(plugin = "com.google.gms.google-services")
+}
+
 room {
     // El esquema exportado permite escribir y probar las migraciones de las fases siguientes.
     schemaDirectory("$projectDir/schemas")
@@ -20,13 +26,15 @@ val ramaCompilacion = providers.environmentVariable("BUILD_RAMA").getOrElse("loc
 val commitCompilacion = providers.environmentVariable("BUILD_COMMIT").getOrElse("local")
 val archivoClaveRelease = providers.environmentVariable("KEYSTORE_FILE").orNull
 
-// La clave de Gemini vive solo en local.properties (que no se sube). Sin ella la app compila igual
-// y el asesor responde con sus propios cálculos.
-val claveGemini = rootProject.file("local.properties")
-    .takeIf { it.exists() }
-    ?.let { archivo -> Properties().apply { archivo.inputStream().use { load(it) } } }
-    ?.getProperty("GEMINI_API_KEY")
-    .orEmpty()
+// La clave de Gemini vive en local.properties (que no se sube) o, en GitHub Actions, en el secreto
+// GEMINI_API_KEY. Sin ella la app compila igual y el asesor responde con sus propios cálculos.
+val claveGemini = (
+    rootProject.file("local.properties")
+        .takeIf { it.exists() }
+        ?.let { archivo -> Properties().apply { archivo.inputStream().use { load(it) } } }
+        ?.getProperty("GEMINI_API_KEY")
+        ?: providers.environmentVariable("GEMINI_API_KEY").orNull
+    ).orEmpty()
 
 android {
     namespace = "com.yunta.app"
@@ -86,6 +94,10 @@ android {
         compose = true
         buildConfig = true
     }
+    testOptions {
+        // Las excepciones de Firebase llaman a TextUtils al construirse; en pruebas devuelve valores por defecto.
+        unitTests.isReturnDefaultValues = true
+    }
     lint {
         // Estas comprobaciones de seguridad detienen la compilación en lugar de solo avisar.
         error += setOf(
@@ -129,6 +141,10 @@ dependencies {
     implementation(libs.retrofit)
     implementation(libs.retrofit.converter.gson)
     implementation(libs.okhttp)
+    implementation(platform(libs.firebase.bom))
+    implementation(libs.firebase.auth)
+    implementation(libs.firebase.firestore)
+    implementation(libs.kotlinx.coroutines.play.services)
     testImplementation(libs.junit)
     debugImplementation(libs.androidx.compose.ui.tooling)
 }

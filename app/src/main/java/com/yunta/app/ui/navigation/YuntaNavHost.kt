@@ -48,6 +48,7 @@ fun YuntaNavHost(
                 onPresupuesto = { navController.navigate(Rutas.PRESUPUESTO) },
                 onCategorias = { navController.navigate(Rutas.CATEGORIAS) },
                 onRecurrentes = { navController.navigate(Rutas.RECURRENTES) },
+                onMensaje = onMensaje,
             )
         }
         composable(Rutas.NUEVO_MOVIMIENTO) {

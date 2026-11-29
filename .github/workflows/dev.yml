@@ -41,7 +41,19 @@ jobs:
           distribution: temurin
           java-version: '25'
       - uses: gradle/actions/setup-gradle@v6
+      # Sin estos secretos la app compila igual, pero sin inicio de sesión ni respuestas con IA.
+      - name: Preparar la configuración de Firebase
+        env:
+          GOOGLE_SERVICES_JSON: ${{ secrets.GOOGLE_SERVICES_JSON }}
+        run: |
+          if [ -n "$GOOGLE_SERVICES_JSON" ]; then
+            printf '%s' "$GOOGLE_SERVICES_JSON" > app/google-services.json
+          else
+            echo "::warning::Falta el secreto GOOGLE_SERVICES_JSON: el instalador no podrá iniciar sesión."
+          fi
       - name: Probar y compilar
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
         run: ./gradlew --console=plain testDebugUnitTest assembleDebug
       - name: Publicar Yunta Dev
         env:

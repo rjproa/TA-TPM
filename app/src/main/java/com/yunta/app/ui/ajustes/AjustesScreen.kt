@@ -5,27 +5,40 @@ import android.os.Build
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
+import androidx.compose.material.icons.filled.AccountCircle
 import androidx.compose.material.icons.filled.Category
+import androidx.compose.material.icons.filled.CloudSync
 import androidx.compose.material.icons.filled.EventRepeat
 import androidx.compose.material.icons.filled.Notifications
 import androidx.compose.material.icons.filled.Savings
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TimePicker
 import androidx.compose.material3.rememberTimePickerState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -41,19 +54,27 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.yunta.app.BuildConfig
 import com.yunta.app.R
 import com.yunta.app.trabajo.Notificaciones
-import com.yunta.app.ui.components.PantallaEnConstruccion
+import com.yunta.app.domain.model.UltimoRespaldo
+import com.yunta.app.ui.components.DialogoConfirmacion
+import com.yunta.app.ui.components.describirRespaldo
 import com.yunta.app.ui.components.aHoraTexto
-import com.yunta.app.ui.navigation.DestinoPrincipal
 
 @Composable
 fun AjustesScreen(
     onPresupuesto: () -> Unit,
     onCategorias: () -> Unit,
     onRecurrentes: () -> Unit,
+    onMensaje: (Int) -> Unit,
     modifier: Modifier = Modifier,
     viewModel: AjustesViewModel = viewModel(factory = AjustesViewModel.Factory),
 ) {
     val recordatorio by viewModel.recordatorio.collectAsStateWithLifecycle()
+    val correo by viewModel.correo.collectAsStateWithLifecycle()
+    val ultimoRespaldo by viewModel.ultimoRespaldo.collectAsStateWithLifecycle()
+    val ocupado by viewModel.ocupado.collectAsStateWithLifecycle()
+    var confirmandoCierre by remember { mutableStateOf(false) }
+    var confirmandoRestauracion by remember { mutableStateOf(false) }
+    LaunchedEffect(viewModel) { viewModel.mensajes.collect(onMensaje) }
     val contexto = LocalContext.current
     var permisoConcedido by remember { mutableStateOf(Notificaciones.permisoConcedido(contexto)) }
     var eligiendoHora by remember { mutableStateOf(false) }
@@ -69,7 +90,7 @@ fun AjustesScreen(
 
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
-        modifier = modifier.fillMaxSize(),
+        modifier = modifier.fillMaxSize().verticalScroll(rememberScrollState()),
     ) {
         ListItem(
             headlineContent = { Text(stringResource(R.string.ajustes_presupuesto)) },
@@ -123,11 +144,53 @@ fun AjustesScreen(
             )
         }
         HorizontalDivider(Modifier.padding(top = 8.dp))
-        PantallaEnConstruccion(
-            icono = DestinoPrincipal.AJUSTES.icono,
-            descripcion = stringResource(R.string.ajustes_descripcion),
-            modifier = Modifier.weight(1f),
+        EncabezadoSeccion(stringResource(R.string.ajustes_cuenta_titulo))
+        ListItem(
+            headlineContent = { Text(correo) },
+            supportingContent = { Text(stringResource(R.string.ajustes_cuenta_sesion)) },
+            leadingContent = { Icon(Icons.Filled.AccountCircle, contentDescription = null) },
+            trailingContent = {
+                TextButton(onClick = { confirmandoCierre = true }, enabled = !ocupado) {
+                    Text(stringResource(R.string.ajustes_cerrar_sesion))
+                }
+            },
         )
+        HorizontalDivider()
+        EncabezadoSeccion(stringResource(R.string.ajustes_respaldo_titulo))
+        ListItem(
+            headlineContent = {
+                Text(
+                    when (val ultimo = ultimoRespaldo) {
+                        UltimoRespaldo.Consultando -> stringResource(R.string.ajustes_respaldo_consultando)
+                        UltimoRespaldo.Ninguno -> stringResource(R.string.ajustes_respaldo_ninguno)
+                        is UltimoRespaldo.Fecha -> stringResource(
+                            R.string.ajustes_respaldo_ultimo,
+                            textoFechaRespaldo(describirRespaldo(ultimo.instante)),
+                        )
+                    },
+                )
+            },
+            leadingContent = { Icon(Icons.Filled.CloudSync, contentDescription = null) },
+        )
+        if (ocupado) {
+            LinearProgressIndicator(Modifier.fillMaxWidth().padding(horizontal = 16.dp))
+        }
+        Row(
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
+        ) {
+            Button(onClick = viewModel::respaldarAhora, enabled = !ocupado, modifier = Modifier.weight(1f)) {
+                Text(stringResource(R.string.respaldo_ahora))
+            }
+            OutlinedButton(
+                onClick = { confirmandoRestauracion = true },
+                enabled = !ocupado,
+                modifier = Modifier.weight(1f),
+            ) {
+                Text(stringResource(R.string.respaldo_restaurar))
+            }
+        }
+        Spacer(Modifier.height(16.dp))
         // Permite saber qué compilación está instalada en el teléfono.
         Text(
             stringResource(R.string.ajustes_version, BuildConfig.VERSION_NAME, BuildConfig.VERSION_CODE),
@@ -146,6 +209,30 @@ fun AjustesScreen(
         )
     }
 
+    if (confirmandoCierre) {
+        DialogoConfirmacion(
+            titulo = stringResource(R.string.ajustes_cerrar_sesion_titulo),
+            mensaje = stringResource(R.string.ajustes_cerrar_sesion_aviso),
+            textoConfirmar = stringResource(R.string.ajustes_cerrar_sesion),
+            onConfirmar = {
+                confirmandoCierre = false
+                viewModel.cerrarSesion()
+            },
+            onCancelar = { confirmandoCierre = false },
+        )
+    }
+    if (confirmandoRestauracion) {
+        DialogoConfirmacion(
+            titulo = stringResource(R.string.respaldo_restaurar_titulo),
+            mensaje = stringResource(R.string.respaldo_restaurar_aviso),
+            textoConfirmar = stringResource(R.string.respaldo_restaurar),
+            onConfirmar = {
+                confirmandoRestauracion = false
+                viewModel.restaurar()
+            },
+            onCancelar = { confirmandoRestauracion = false },
+        )
+    }
     if (eligiendoHora) {
         SelectorHora(
             minutosIniciales = recordatorio.hora,
@@ -156,6 +243,16 @@ fun AjustesScreen(
             onCancelar = { eligiendoHora = false },
         )
     }
+}
+
+@Composable
+private fun EncabezadoSeccion(titulo: String) {
+    Text(
+        titulo,
+        style = MaterialTheme.typography.titleSmall,
+        color = MaterialTheme.colorScheme.primary,
+        modifier = Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 4.dp),
+    )
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
