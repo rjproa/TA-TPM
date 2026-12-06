@@ -85,14 +85,19 @@ Sin la clave la app compila y funciona igual: el asesor responde con sus propios
 | Rama | Workflow | Qué ocurre en cada push |
 |---|---|---|
 | `feature/*` | [dev](.github/workflows/dev.yml) | Busca secretos, prueba, compila y publica "Yunta Dev" |
+| `construccion` | [dev](.github/workflows/dev.yml) | Rama principal de desarrollo: lo mismo que `feature/*` |
 | `develop` | [cert](.github/workflows/cert.yml) | Revisa secretos, configuración y código; si todo pasa, compila, firma y publica una versión candidata |
 | `main` | [prod](.github/workflows/prod.yml) | No compila: promueve a versión oficial el instalador ya certificado, previa aprobación manual |
 
-Flujo: `feature/*` → `develop` → `main`.
+Flujo: `feature/*` → `construccion` → `develop` → `main`.
 
 Reglas del flujo:
 
-- Todo cambio entra por una rama `feature/*` y un PR hacia `develop`. No hay cambios directos en `main`, ni siquiera correcciones urgentes: prod solo promueve código idéntico al que se certificó.
+- Las ramas `feature/*` salen de `construccion` y vuelven a ella; en `construccion` también se puede trabajar directo.
+- `develop` solo recibe PR desde `construccion`, y `main` solo desde `develop` (lo comprueba [origen-pr](.github/workflows/origen-pr.yml)). Nadie hace push directo a `develop` ni a `main`, ni siquiera para correcciones urgentes: prod solo promueve código idéntico al que se certificó.
+- Los PR hacia `develop` y `main` se fusionan con merge commit (no squash ni rebase), para que las tres ramas compartan historia.
+- Las ramas `feature/*` se borran solas al fusionar su PR. `construccion`, `develop` y `main` no se pueden borrar.
+- Los cambios que solo tocan `.github/`, `docs/` o archivos `.md` no ejecutan cert ni prod: no son una versión nueva de la app.
 - Para publicar una versión oficial nueva hay que subir `yunta.versionName` en `gradle.properties`.
 - La clave de firma no está en el repositorio. El archivo `app/debug.keystore` es una clave de pruebas compartida y no es secreta.
 - La versión instalada se ve en la app, en Ajustes.

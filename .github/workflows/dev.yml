@@ -1,9 +1,9 @@
-# DEV: cada push a una rama feature/* se revisa, se compila y se publica como "Yunta Dev".
+# DEV: cada push a una rama feature/* o a construccion se revisa, se compila y se publica como "Yunta Dev".
 name: dev
 
 on:
   push:
-    branches: ['feature/**']
+    branches: ['feature/**', construccion]
 
 # Si llegan dos push seguidos a la misma rama, solo se compila el último.
 concurrency:
@@ -62,7 +62,7 @@ jobs:
           cp app/build/outputs/apk/debug/app-debug.apk yunta-dev.apk
           sha256sum yunta-dev.apk > yunta-dev.apk.sha256
 
-          NOTAS="Última compilación de desarrollo. Se sobrescribe con cada push a una rama feature/*.
+          NOTAS="Última compilación de desarrollo. Se sobrescribe con cada push a una rama feature/* o a construccion.
 
           - Rama: \`$BUILD_RAMA\`
           - Commit: \`$GITHUB_SHA\`

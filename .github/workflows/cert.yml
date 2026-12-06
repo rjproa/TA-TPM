@@ -5,6 +5,11 @@ name: cert
 on:
   push:
     branches: [develop]
+    # Los cambios que no tocan la app (CI, documentación) no generan versiones nuevas.
+    paths-ignore:
+      - '.github/**'
+      - 'docs/**'
+      - '**.md'
 
 # Las certificaciones se ejecutan una tras otra, sin cancelarse.
 concurrency:
