@@ -8,9 +8,9 @@ El plan de construcción está en [PLAN-DE-FASES.md](PLAN-DE-FASES.md). Estado a
 
 | Versión | Qué es | Enlace |
 |---|---|---|
-| Oficial | La última versión promovida a producción | [Descargar](https://github.com/rjproa/TA-TPM/releases/latest) |
-| Candidata | Versiones en certificación, etiquetadas `vX.Y.Z-rc.N` | [Ver todas](https://github.com/rjproa/TA-TPM/releases) |
-| Yunta Dev | La última compilación de una rama de trabajo | [Descargar](https://github.com/rjproa/TA-TPM/releases/download/dev-latest/yunta-dev.apk) |
+| Oficial | La última versión promovida a producción | [Descargar](https://github.com/rjproa/Yunta/releases/latest) |
+| Candidata | Versiones en certificación, etiquetadas `vX.Y.Z-rc.N` | [Ver todas](https://github.com/rjproa/Yunta/releases) |
+| Yunta Dev | La última compilación de una rama de trabajo | [Descargar](https://github.com/rjproa/Yunta/releases/download/dev-latest/yunta-dev.apk) |
 
 ![Código QR hacia la página de descargas](docs/descargas-qr.png)
 
