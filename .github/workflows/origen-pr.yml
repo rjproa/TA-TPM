@@ -1,0 +1,34 @@
+# Hace cumplir el flujo construccion -> develop -> main:
+# develop solo acepta PR desde construccion, y main solo desde develop.
+# Es un chequeo obligatorio en las reglas de protección de ambas ramas.
+name: origen-pr
+
+on:
+  pull_request:
+    branches: [develop, main]
+    types: [opened, reopened, synchronize, edited]
+
+permissions: {}
+
+jobs:
+  validar:
+    name: Validar rama de origen
+    runs-on: ubuntu-latest
+    steps:
+      - name: Comprobar la rama de origen
+        env:
+          DESTINO: ${{ github.base_ref }}
+          ORIGEN: ${{ github.head_ref }}
+          REPO_ORIGEN: ${{ github.event.pull_request.head.repo.full_name }}
+          REPO: ${{ github.repository }}
+        run: |
+          case "$DESTINO" in
+            develop) PERMITIDA=construccion ;;
+            main)    PERMITIDA=develop ;;
+            *)       exit 0 ;;
+          esac
+          if [ "$REPO_ORIGEN" != "$REPO" ] || [ "$ORIGEN" != "$PERMITIDA" ]; then
+            echo "::error::$DESTINO solo acepta PR desde la rama $PERMITIDA de este repositorio (llegó desde $REPO_ORIGEN:$ORIGEN)."
+            exit 1
+          fi
+          echo "Origen correcto: $ORIGEN -> $DESTINO"
