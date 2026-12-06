@@ -5,6 +5,11 @@ name: prod
 on:
   push:
     branches: [main]
+    # Los cambios que no tocan la app (CI, documentación) no generan versiones nuevas.
+    paths-ignore:
+      - '.github/**'
+      - 'docs/**'
+      - '**.md'
 
 concurrency:
   group: prod
