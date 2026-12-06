@@ -26,9 +26,9 @@ Requisitos: un teléfono con Android 8 o superior.
 
 | Versión | Qué es | Enlace |
 |---|---|---|
-| Oficial | La última versión promovida a producción | [Descargar](https://github.com/rjproa/TA-TPM/releases/latest) |
-| Candidata | Versiones en certificación, etiquetadas `vX.Y.Z-rc.N` | [Ver todas](https://github.com/rjproa/TA-TPM/releases) |
-| Yunta Dev | La última compilación de una rama de trabajo | [Descargar](https://github.com/rjproa/TA-TPM/releases/download/dev-latest/yunta-dev.apk) |
+| Oficial | La última versión promovida a producción | [Descargar](https://github.com/rjproa/Yunta/releases/latest) |
+| Candidata | Versiones en certificación, etiquetadas `vX.Y.Z-rc.N` | [Ver todas](https://github.com/rjproa/Yunta/releases) |
+| Yunta Dev | La última compilación de una rama de trabajo | [Descargar](https://github.com/rjproa/Yunta/releases/download/dev-latest/yunta-dev.apk) |
 
 Para usar la app normal, elige la versión **Oficial**. También puedes escanear el código QR de la [página principal](../README.md).
 
