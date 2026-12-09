@@ -90,13 +90,13 @@ Versión probada: 1.0.0 (compilación de desarrollo de la rama `feature/fase-9-c
 | PS-04 | RF22 | Perfiles: lectura solo con sesión | Aprobada | API REST de Firestore |  | Con sesión HTTP 200; sin sesión HTTP 403. |
 | PS-05 | RF22 | Perfiles: solo el dueño escribe, con campos válidos | Aprobada | API REST de Firestore |  | Perfil ajeno, campo `saldo`, nombre de 31 caracteres y código de 5: los cuatro intentos dieron HTTP 403. |
 | PS-06 | RNF | Sin secretos en el repositorio | Aprobada | GitHub Actions |  | El job «Buscar secretos» pasó en todas las ejecuciones; `git check-ignore` confirma que ambos archivos están ignorados. |
-| PS-07 | RNF | Lint, CodeQL e instalador firmado | | | | |
+| PS-07 | RNF | Lint, CodeQL e instalador firmado | Aprobada | GitHub Actions y PC |  | En el workflow cert pasaron Lint, CodeQL y la búsqueda de secretos. El instalador yunta-1.0.0.apk tiene firma v2 válida (apksigner) y su SHA-256 coincide con el archivo .sha256 publicado. |
 
 ## 6. Pruebas en dispositivos e instalación
 
 | ID | Requerimiento | Descripción | Resultado | Dispositivo | Evidencia | Observaciones |
 |---|---|---|---|---|---|---|
-| PV-01 | RNF | Instalación desde GitHub en un teléfono limpio | | | | |
+| PV-01 | RNF | Instalación desde GitHub en un teléfono limpio | Aprobada | Galaxy A15 | `evidencias/fase-9/10-oficial-primera-apertura.png`, `evidencias/fase-9/11-oficial-chat-con-ia.png` | Se instaló yunta-1.0.0.apk (paquete com.yunta.app, nunca instalado en el teléfono), el mismo archivo certificado que el workflow prod publicó como versión oficial v1.0.0 el 3 de diciembre de 2026 (SHA-256 idéntico). Abrió en el inicio de sesión, restauró el respaldo y el chat respondió con Gemini. |
 | PV-02 | RNF | Recorrido completo en cada dispositivo | Aprobada | Emulador API 37 y Galaxy A15 |  | Cuenta, presupuesto, movimientos, chat, Dashboard y respaldo funcionaron en ambos sin cierres inesperados. |
 | PV-03 | RF14, RF21 | Voz y notificaciones en teléfono físico | Aprobada | Galaxy A15 | `evidencias/fase-6/09-celular-texto-dictado.png`, `evidencias/fase-6/11-celular-pregunta-hablada.png` | Dictado y lectura en español funcionan en el Galaxy A15. La notificación del recordatorio se verificó en el emulador (fase 3). |
 | PV-04 | RF24 | Ubicación en cada dispositivo | Aprobada | Emulador API 37 y Galaxy A15 | `evidencias/fase-4/10-mapa-gastos.png` | En el Galaxy A15 se usó la ubicación real con permiso aproximado; el marcador apareció en el mapa. No se adjunta captura del teléfono para no publicar la ubicación del responsable. |
